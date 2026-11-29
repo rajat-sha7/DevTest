@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   BarChart3,
+  Moon,
+  Sun,
   ChevronLeft,
   Code2,
   Home as HomeIcon,
@@ -34,6 +36,7 @@ import { useToast } from "@/hooks/use-toast";
 import { downloadText } from "@/lib/download";
 import { DataSafetyBanner } from "@/components/devqna/DataSafetyBanner";
 import { cn } from "@/lib/utils";
+import { useQaTheme } from "@/lib/qa-theme";
 
 const TONE: Record<string, string> = {
   nextjs: "bg-slate-300",
@@ -90,6 +93,7 @@ function DashboardContent({ index }: { index: QuestionMeta[] }) {
   const [status, setStatus] = useState<Status>("all");
   const [sort, setSort] = useState<Sort>("default");
   const [sidebar, setSidebar] = useState(true);
+  const { theme, toggle: toggleTheme } = useQaTheme();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [help, setHelp] = useState(false);
   const [ask, setAsk] = useState<Ask | null>(null);
@@ -648,6 +652,14 @@ function DashboardContent({ index }: { index: QuestionMeta[] }) {
             >
               <Timer className="w-4 h-4" />
               <span className="hidden md:inline">Practice</span>
+            </button>
+            <button
+              onClick={toggleTheme}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-yellow-100 shrink-0"
+            >
+              {theme === "dark" ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
             </button>
             <button
               onClick={random}

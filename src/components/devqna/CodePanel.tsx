@@ -54,7 +54,7 @@ export const CodePanel = memo(function CodePanel({ code, lang, title = "Example"
           </button>
         </div>
       </div>
-      <div className="rounded-2xl overflow-hidden border-2 border-[#0b1020] bg-[#0b1020] shadow-[5px_5px_0_#0b1020]">
+      <div className="qa-keep-dark rounded-2xl overflow-hidden border-2 border-[#0b1020] bg-[#0b1020] shadow-[5px_5px_0_#0b1020]">
         <div className="flex items-center justify-between px-4 py-2 bg-[#161c33] border-b border-white/10">
           <span className="flex gap-1.5">
             <i className="w-3 h-3 rounded-full bg-pink-400" />

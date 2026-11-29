@@ -397,3 +397,100 @@ html[data-vt="swap"]::view-transition-new(cr-code) { animation: vt-in .38s cubic
      and pushes the card's top border outside the scroll area, where it is clipped */
   .m-snap-row * { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; }
 }
+
+/* ---- Q&A dashboard dark theme ----
+   Toggled from the dashboard header (src/lib/qa-theme.ts) by putting `qa-dark` on <html>.
+   The dashboard uses hard-coded light colours, so instead of a `dark:` variant on every class
+   this layer remaps those exact utilities:
+   - surfaces (white / cream) go dark, ink text and borders go light;
+   - "ink" fills used for selected states (bg-[#0b1020] text-white) invert to light-on-dark;
+   - code blocks (.qa-keep-dark) stay dark;
+   - bright accent fills (yellow/pink/sky/violet/emerald 200-500) are kept and get ink text. */
+html.qa-dark {
+  --qd-page: #0b1020;
+  --qd-surface: #121829;
+  --qd-raised: #1a2136;
+  --qd-line: #39445f;
+  --qd-text: #e6eaf4;
+  --qd-ink: #0b1020;
+  color-scheme: dark;
+}
+html.qa-dark body { background: var(--qd-page); color: var(--qd-text); }
+
+/* surfaces */
+html.qa-dark .bg-white, html.qa-dark .focus\:bg-white:focus, html.qa-dark .bg-\[\#fffdf8\] { background-color: var(--qd-surface); }
+html.qa-dark .bg-\[\#fff8ec\] { background-color: var(--qd-page); }
+html.qa-dark .bg-slate-50, html.qa-dark .bg-slate-100 { background-color: var(--qd-raised); }
+html.qa-dark .bg-slate-200, html.qa-dark .bg-slate-300 { background-color: #2a3350; }
+html.qa-dark .from-white { --tw-gradient-from: var(--qd-surface) var(--tw-gradient-from-position); --tw-gradient-to: rgb(18 24 41 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+
+/* soft tints become translucent glows; text on them stays light */
+html.qa-dark .bg-yellow-50, html.qa-dark .bg-amber-50, html.qa-dark .focus\:bg-yellow-50:focus { background-color: rgb(253 224 71 / .08); }
+html.qa-dark .bg-yellow-100 { background-color: rgb(253 224 71 / .14); }
+html.qa-dark .bg-sky-100 { background-color: rgb(125 211 252 / .14); }
+html.qa-dark .bg-pink-100 { background-color: rgb(249 168 212 / .14); }
+html.qa-dark .bg-violet-100 { background-color: rgb(196 181 253 / .14); }
+
+/* text */
+html.qa-dark .text-\[\#0b1020\] { color: var(--qd-text); }
+html.qa-dark .text-slate-800 { color: #e2e8f0; }
+html.qa-dark .text-slate-700 { color: #cbd5e1; }
+html.qa-dark .text-slate-600 { color: #aab6ca; }
+html.qa-dark .text-slate-500 { color: #8e9bb3; }
+html.qa-dark .text-\[\#2b4bff\], html.qa-dark .marker\:text-\[\#2b4bff\] *::marker { color: #8fa2ff; }
+html.qa-dark .text-emerald-600 { color: #34d399; }
+html.qa-dark .text-sky-600 { color: #7dd3fc; }
+html.qa-dark .text-amber-800 { color: #fcd34d; }
+html.qa-dark .text-emerald-900 { color: #a7f3d0; }
+html.qa-dark ::placeholder { color: #6b7894; }
+
+/* borders and lines */
+html.qa-dark .border-\[\#0b1020\] { border-color: var(--qd-line); }
+html.qa-dark .border-\[\#0b1020\]\/10, html.qa-dark .border-\[\#0b1020\]\/20 { border-color: rgb(230 234 244 / .1); }
+html.qa-dark .border-\[\#0b1020\]\/25, html.qa-dark .border-\[\#0b1020\]\/30, html.qa-dark .border-\[\#0b1020\]\/40 { border-color: rgb(230 234 244 / .2); }
+html.qa-dark .border-slate-300 { border-color: var(--qd-line); }
+html.qa-dark .divide-slate-100 > * + * { border-color: rgb(230 234 244 / .08); }
+html.qa-dark .bg-\[\#0b1020\]\/10 { background-color: rgb(230 234 244 / .1); }
+
+/* hard offset shadows: black so they still read as depth */
+html.qa-dark .shadow-\[2px_2px_0_\#0b1020\] { --tw-shadow: 2px 2px 0 #000; }
+html.qa-dark .shadow-\[3px_3px_0_\#0b1020\] { --tw-shadow: 3px 3px 0 #000; }
+html.qa-dark .shadow-\[4px_4px_0_\#0b1020\] { --tw-shadow: 4px 4px 0 #000; }
+html.qa-dark .shadow-\[5px_5px_0_\#0b1020\] { --tw-shadow: 5px 5px 0 #000; }
+html.qa-dark .shadow-\[8px_8px_0_\#0b1020\] { --tw-shadow: 8px 8px 0 #000; }
+
+/* ink fills (selected states, primary buttons) invert to light-on-dark */
+html.qa-dark .bg-\[\#0b1020\] { background-color: var(--qd-text); color: var(--qd-ink); }
+html.qa-dark .bg-\[\#0b1020\].text-white, html.qa-dark .bg-\[\#0b1020\] .text-white { color: var(--qd-ink); }
+
+/* accent fills keep their colour; anything on them stays ink */
+html.qa-dark :is(.bg-yellow-200, .bg-yellow-300, .bg-amber-300, .bg-pink-200, .bg-pink-300, .bg-pink-400, .bg-sky-200, .bg-sky-300,
+  .bg-violet-200, .bg-violet-300, .bg-emerald-200, .bg-emerald-300, .bg-emerald-400, .bg-orange-200, .bg-rose-300, .bg-rose-400, .bg-fuchsia-400),
+html.qa-dark :is(.bg-yellow-200, .bg-yellow-300, .bg-amber-300, .bg-pink-200, .bg-pink-300, .bg-pink-400, .bg-sky-200, .bg-sky-300,
+  .bg-violet-200, .bg-violet-300, .bg-emerald-200, .bg-emerald-300, .bg-emerald-400, .bg-orange-200, .bg-rose-300, .bg-rose-400, .bg-fuchsia-400)
+  :is(.text-\[\#0b1020\], .text-slate-500, .text-slate-600, .text-slate-700, .text-slate-800) { color: var(--qd-ink); }
+html.qa-dark :is(.bg-yellow-200, .bg-yellow-300, .bg-pink-300, .bg-sky-200, .bg-emerald-300) .border-\[\#0b1020\],
+html.qa-dark :is(.bg-yellow-200, .bg-yellow-300, .bg-amber-300, .bg-pink-200, .bg-pink-300, .bg-pink-400, .bg-sky-200, .bg-sky-300,
+  .bg-violet-200, .bg-violet-300, .bg-emerald-200, .bg-emerald-300, .bg-emerald-400, .bg-orange-200, .bg-rose-300, .bg-rose-400, .bg-fuchsia-400).border-\[\#0b1020\] { border-color: var(--qd-ink); }
+
+/* hover / focus states (must out-rank the base overrides above) */
+html.qa-dark .hover\:bg-yellow-100:hover, html.qa-dark .hover\:bg-yellow-200:hover { background-color: rgb(253 224 71 / .16); }
+html.qa-dark .hover\:bg-sky-100:hover { background-color: rgb(125 211 252 / .16); }
+html.qa-dark .hover\:bg-pink-100:hover { background-color: rgb(249 168 212 / .16); }
+html.qa-dark .hover\:bg-violet-100:hover { background-color: rgb(196 181 253 / .16); }
+html.qa-dark .hover\:bg-white:hover, html.qa-dark .hover\:bg-slate-100:hover { background-color: var(--qd-raised); }
+html.qa-dark .hover\:bg-sky-300:hover { background-color: #7dd3fc; }
+html.qa-dark .hover\:bg-pink-300:hover { background-color: #f9a8d4; }
+html.qa-dark .hover\:bg-\[\#0b1020\]:hover { background-color: var(--qd-text); }
+html.qa-dark .hover\:text-white:hover { color: var(--qd-ink); }
+html.qa-dark .hover\:text-\[\#0b1020\]:hover, html.qa-dark .group:hover .group-hover\:text-\[\#0b1020\] { color: #fff; }
+html.qa-dark .hover\:text-\[\#2b4bff\]:hover { color: #b4c1ff; }
+
+/* code blocks stay dark (they were dark in light mode too) */
+html.qa-dark .qa-keep-dark, html.qa-dark .qa-keep-dark.bg-\[\#0b1020\] { background-color: #070b16; color: #f1f5f9; border-color: var(--qd-line); }
+html.qa-dark .qa-keep-dark .text-white { color: #fff; }
+
+/* global chrome while the dashboard is dark */
+html.qa-dark nav[aria-label="Main"] { background: rgb(18 24 41 / .92); border-color: rgb(230 234 244 / .08); }
+html.qa-dark nav[aria-label="Main"] .text-\[\#0b1020\] { color: var(--qd-text); }
+html.qa-dark nav[aria-label="Main"] .bg-yellow-300 { color: var(--qd-ink); }

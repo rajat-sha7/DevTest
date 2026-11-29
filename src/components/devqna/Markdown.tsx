@@ -27,7 +27,7 @@ const COMPONENTS: Components = {
   td: (p) => <td className="border border-[#0b1020]/20 px-3 py-2" {...p} />,
   pre: (p) => (
     <pre
-      className="my-4 rounded-xl bg-[#0b1020] text-slate-100 p-4 overflow-x-auto text-sm leading-6 font-code [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit [&_code]:border-0"
+      className="qa-keep-dark my-4 rounded-xl bg-[#0b1020] text-slate-100 p-4 overflow-x-auto text-sm leading-6 font-code [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit [&_code]:border-0"
       {...p}
     />
   ),

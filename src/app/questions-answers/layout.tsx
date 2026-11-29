@@ -1,3 +1,4 @@
+import { QA_THEME_SCRIPT } from "@/lib/qa-theme-script";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE, abs, socialMeta } from "@/lib/site";
@@ -56,6 +57,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <JsonLd data={schema} />
+      <script dangerouslySetInnerHTML={{ __html: QA_THEME_SCRIPT }} />
       {children}
     </>
   );
