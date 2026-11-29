@@ -298,25 +298,3 @@ export function HeroCarousel({ items }: { items: HeroItem[] }) {
     </div>
   );
 }
-
-/** Infinite scrolling strip of keywords. */
-export function Marquee({ words }: { words: string[] }) {
-  const row = (
-    <div className="flex shrink-0 items-center gap-8 pr-8">
-      {words.map((w) => (
-        <span key={w} className="flex items-center gap-8 text-[#0b1020] font-code font-semibold text-sm sm:text-base whitespace-nowrap">
-          {w}
-          <span className="text-pink-500 text-lg leading-none">✦</span>
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className="marquee overflow-hidden border-y-2 border-[#0b1020] bg-yellow-300 py-3.5" aria-hidden>
-      <div className="anim-marquee flex w-max">
-        {row}
-        {row}
-      </div>
-    </div>
-  );
-}

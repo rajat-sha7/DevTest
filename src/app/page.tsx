@@ -9,7 +9,8 @@ import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { SITE, SITE_HOST, abs } from "@/lib/site";
 import { freeOffer, graph, ids, ogImage, webPage } from "@/lib/schema";
 import { Hero3D } from "@/components/landing/hero3d";
-import { CountUp, HeroCarousel, Marquee, Reveal, type HeroItem } from "@/components/landing/motion";
+import { ConceptTicker } from "@/components/landing/concept-ticker";
+import { CountUp, HeroCarousel, Reveal, type HeroItem } from "@/components/landing/motion";
 import { DifficultyMeter, Steps, type LevelStat } from "@/components/landing/how-it-works";
 
 const INK = "#0b1020";
@@ -84,7 +85,6 @@ export default function LandingPage() {
     summary: summary(q.answer, 200),
     code: (q.code ?? "").split("\n").slice(0, 8).join("\n"),
   }));
-  const words = ["Server Components", "Closures", "useEffect", "Event loop", "Suspense", "Flexbox", "Promises", "Caching", "Hydration", "Specificity", "useOptimistic", "Middleware", "Prototypes", "Server Actions", "Reconciliation", "Accessibility"];
   const rounds = [CODING_ROUND_QUESTIONS[1], CODING_ROUND_QUESTIONS[2], CODING_ROUND_QUESTIONS[5]];
   const counts = { Easy: 0, Medium: 0, Hard: 0 } as Record<string, number>;
   ALL_QUESTIONS.forEach((q) => counts[q.difficulty]++);
@@ -235,7 +235,7 @@ export default function LandingPage() {
         </section>
       </div>
 
-      <Marquee words={words} />
+      <ConceptTicker />
 
       {/* ---------- Topics ---------- */}
       <section id="topics">

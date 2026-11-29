@@ -83,10 +83,6 @@ html, body { overflow-x: hidden; }
   0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
   50% { transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) + 4deg)); }
 }
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
 @keyframes card-in {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
@@ -103,12 +99,13 @@ html, body { overflow-x: hidden; }
   to { transform: scaleX(1); }
 }
 .anim-drift { animation: drift 7s ease-in-out infinite; }
-.anim-marquee { animation: marquee 38s linear infinite; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.anim-marquee { animation: marquee 40s linear infinite; }
+.marquee:hover .anim-marquee { animation-play-state: paused; }
 .anim-card-in { animation: card-in .5s cubic-bezier(.2,.7,.2,1) both; }
 .anim-caret { animation: caret 1s step-end infinite; }
 .anim-line-in { animation: line-in .35s ease-out both; }
 .anim-progress { transform-origin: left; animation: progress var(--dur, 7s) linear both; }
-.marquee:hover .anim-marquee { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-marquee, .anim-progress { animation: none !important; }
@@ -311,3 +308,44 @@ html[data-vt="swap"]::view-transition-old(cr-code) { animation: vt-out .2s cubic
 html[data-vt="swap"]::view-transition-new(qa-pane),
 html[data-vt="swap"]::view-transition-new(cr-problem),
 html[data-vt="swap"]::view-transition-new(cr-code) { animation: vt-in .38s cubic-bezier(.16, 1, .3, 1) .06s both; }
+
+/* ---- concept pills: tiny looping icons ---- */
+.pi-spin { transform-box: view-box; transform-origin: 10px 10px; animation: pi-spin 2.4s linear infinite; }
+@keyframes pi-spin { to { transform: rotate(360deg); } }
+
+.pi-resolve { fill: #fff; animation: pi-resolve 2.8s ease infinite; }
+@keyframes pi-resolve { 0%, 40% { fill: #fff; } 50%, 90% { fill: #10b981; } 100% { fill: #fff; } }
+.pi-tick { opacity: 0; animation: pi-tick 2.8s ease infinite; }
+@keyframes pi-tick { 0%, 45% { opacity: 0; } 55%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+.pi-f1, .pi-f3 { animation: 3s cubic-bezier(.65,0,.35,1) infinite; }
+.pi-f1 { animation-name: pi-f1; } .pi-f3 { animation-name: pi-f3; }
+@keyframes pi-f1 { 0%, 35%, 100% { transform: translateX(0); } 50%, 85% { transform: translateX(13px); } }
+@keyframes pi-f3 { 0%, 35%, 100% { transform: translateX(0); } 50%, 85% { transform: translateX(-13px); } }
+
+.pi-cell { fill: rgb(11 16 32 / .15); animation: pi-cell 1.4s ease infinite both; }
+@keyframes pi-cell { 0%, 100% { fill: rgb(11 16 32 / .15); } 30%, 60% { fill: #2b4bff; } }
+
+.pi-ripple { transform-box: fill-box; transform-origin: center; animation: pi-ripple 1.8s ease-out infinite; }
+@keyframes pi-ripple { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+
+.pi-fill { transform-box: fill-box; transform-origin: left; animation: pi-fill 2.6s cubic-bezier(.4,0,.2,1) infinite both; }
+@keyframes pi-fill { 0%, 10% { transform: scaleX(0); } 45%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+
+.pi-bolt { transform-box: fill-box; transform-origin: center; animation: pi-bolt 2.2s ease infinite; }
+@keyframes pi-bolt { 0%, 60%, 100% { transform: scale(1); } 68% { transform: scale(1.2) rotate(-6deg); } 76% { transform: scale(1); } }
+
+.pi-dot { transform-box: fill-box; transform-origin: center; animation: pi-dot 1.2s ease-in-out infinite both; }
+@keyframes pi-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+
+.pi-pulse { transform-box: fill-box; transform-origin: center; animation: pi-pulse 2s ease-in-out infinite; }
+@keyframes pi-pulse { 0%, 100% { transform: scale(.7); } 50% { transform: scale(1.1); } }
+
+.pi-rise { animation: pi-rise 1.8s ease-in-out infinite; }
+@keyframes pi-rise { 0% { transform: translateY(5px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translateY(-3px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="pi-"] { animation: none !important; }
+  .pi-tick { opacity: 1; }
+  .pi-resolve { fill: #10b981; }
+}
