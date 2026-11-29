@@ -35,6 +35,11 @@ export const TOPIC_INFO: Record<Topic, { label: string; blurb: string }> = {
     blurb:
       "React Hooks interview questions on useState, useEffect, useMemo, useCallback, useRef, custom hooks, the rules of hooks and the newer React 19 hooks.",
   },
+  "ai-agents": {
+    label: "AI Agents & LLMs",
+    blurb:
+      "AI agent and LLM interview questions on transformers, tokens, prompting, RAG, embeddings, tool calling, MCP, agent loops, memory, multi-agent systems, evals and safety, each with sources.",
+  },
 };
 
 export const TOPIC_IDS = TOPICS.map((t) => t.id as Topic);

@@ -2,6 +2,7 @@ import { MobileMenu } from "@/components/MobileMenu";
 import Link from "next/link";
 import { ALL_QUESTIONS, TOPICS, type Question, type Topic } from "@/lib/questions";
 import { BASE, questionPath, topicPath } from "@/lib/question-pages";
+import { AI_PATH } from "@/lib/ai-path";
 import { CODING_ROUND_QUESTIONS } from "@/lib/coding-round-questions";
 import { cleanTitle } from "@/lib/coding-round-content";
 import { LogoMark } from "@/components/Logo";
@@ -23,6 +24,7 @@ const CHIP: Record<string, string> = {
   javascript: "bg-yellow-300 text-slate-900",
   "html-css": "bg-pink-300 text-slate-900",
   "react-hooks": "bg-violet-300 text-slate-900",
+  "ai-agents": "bg-emerald-300 text-slate-900",
 };
 
 // whole-card colours for the topic grid
@@ -47,6 +49,7 @@ const BLURB: Record<string, string> = {
   javascript: "Closures, the event loop, promises, prototypes, modern syntax.",
   "html-css": "Semantic markup, layout, specificity, responsive design, a11y.",
   "react-hooks": "Every built-in hook, plus the new React 19 ones.",
+  "ai-agents": "LLMs, prompting, RAG, tool calling, MCP, agent loops, evals and safety.",
 };
 
 function summary(md: string, max = 150) {
@@ -74,7 +77,11 @@ const hardShadow = (n = 5) => ({ boxShadow: `${n}px ${n}px 0 ${INK}` });
 
 export default function LandingPage() {
   const total = ALL_QUESTIONS.length;
-  const topics = TOPICS.map((t) => ({ ...t, list: byTopic(t.id) }));
+  // AI Agents & LLMs gets its own section below, so the main grid keeps the web-dev topics
+  const topics = TOPICS.filter((t) => t.id !== "ai-agents").map((t) => ({ ...t, list: byTopic(t.id) }));
+  const aiList = byTopic("ai-agents");
+  const aiPicks = [0, 2, 16, 20, 31, 35].map((i) => aiList[i]).filter(Boolean);
+  const aiSources = new Set(aiList.flatMap((q) => [...q.answer.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => m[1]))).size;
   const featured = [pick("nextjs", 0), pick("react", 4), pick("javascript", 8), pick("react-hooks", 3)];
   const heroItems: HeroItem[] = [pick("react-hooks", 3), pick("nextjs", 0), pick("javascript", 8), pick("react", 4)].map((q) => ({
     id: q.id,
@@ -306,6 +313,67 @@ export default function LandingPage() {
                 </Link>
               </div>
             </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- AI Agents & LLMs (separate track) ---------- */}
+      <section id="ai-agents" className="bg-[#0b1020] text-white border-y-2 border-[#0b1020]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20">
+          <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-14 items-start">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-yellow-300 text-[#0b1020] border-2 border-yellow-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em]">
+                New track
+              </span>
+              <h2 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">AI Agents &amp; LLMs</h2>
+              <p className="mt-4 text-base sm:text-lg text-white/75 leading-relaxed">
+                {aiList.length} questions for AI engineer and full-stack interviews: transformers, prompting, RAG, tool calling, MCP,
+                agent loops, evals and safety. Start with a 10-minute setup, then work through five stages in order. Each answer has an explanation, a TypeScript example and links to the papers and docs behind it.
+              </p>
+              <dl className="mt-7 grid grid-cols-3 gap-3 max-w-md">
+                {[
+                  { n: aiList.length, l: "questions" },
+                  { n: aiSources, l: "cited sources" },
+                  { n: 5, l: "stages" },
+                ].map((s) => (
+                  <div key={s.l} className="rounded-xl border-2 border-white/15 bg-white/5 px-3 py-3">
+                    <dt className="sr-only">{s.l}</dt>
+                    <dd className="text-2xl font-extrabold tabular-nums text-yellow-300">{s.n}</dd>
+                    <dd className="text-xs text-white/60 font-semibold">{s.l}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href={AI_PATH}
+                  className="inline-flex items-center rounded-xl bg-yellow-300 text-[#0b1020] border-2 border-yellow-300 px-5 h-12 font-bold hover:bg-white hover:border-white transition-colors"
+                >
+                  Start the learning path →
+                </Link>
+                <Link
+                  href="/questions-answers?topic=ai-agents"
+                  className="inline-flex items-center rounded-xl border-2 border-white/30 px-5 h-12 font-bold hover:border-white transition-colors"
+                >
+                  Practise all {aiList.length}
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 gap-4 m-snap-row">
+              {aiPicks.map((q, idx) => (
+                <Reveal key={q.id} delay={(idx % 2) * 80} className="h-full">
+                    <Link
+                      href={qHref(q)}
+                      className="flex flex-col h-full rounded-2xl p-5 bg-white text-[#0b1020] border-2 border-[#0b1020] transition-all duration-200 hover:-translate-x-1 hover:-translate-y-1"
+                      style={{ boxShadow: "5px 5px 0 #fde047" }}
+                    >
+                      <span className={`self-start text-[11px] font-bold rounded-full px-2 py-0.5 border-2 border-[#0b1020] ${DIFF[q.difficulty]}`}>{q.difficulty}</span>
+                      <span className="mt-3 font-bold leading-snug line-clamp-3">{q.question}</span>
+                      <span className="mt-auto pt-4 text-sm font-bold text-[#2b4bff]">Read answer →</span>
+                    </Link>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>

@@ -65,6 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ALL_QUESTIONS.map((q) =>
       page(questionPath(q), ["src/app/interview-questions", "src/lib/question-pages.ts", "src/components/devqna/Markdown.tsx", ...QUESTIONS], 0.7, "monthly")
     ),
+    page("/ai-agents", ["src/app/ai-agents", "src/lib/ai-path.ts", "content/answers/ai-agents"], 0.8, "weekly"),
     page("/about", ["src/app/about"], 0.5, "monthly"),
     page("/privacy", ["src/app/privacy", "src/components/LegalPage.tsx"], 0.2, "yearly"),
     page("/terms", ["src/app/terms", "src/components/LegalPage.tsx"], 0.2, "yearly"),

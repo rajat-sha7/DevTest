@@ -7,6 +7,7 @@ import { SITE, abs, socialMeta } from "@/lib/site";
 import { breadcrumb, graph, webPage } from "@/lib/schema";
 import { BASE, DIFFICULTIES, TOPIC_IDS, TOPIC_INFO, isTopic, questionPath, questionsIn, topicPath } from "@/lib/question-pages";
 import { cn } from "@/lib/utils";
+import { AI_PATH } from "@/lib/ai-path";
 
 type Props = { params: Promise<{ topic: string }> };
 
@@ -64,6 +65,16 @@ export default async function TopicPage({ params }: Props) {
           {qs.length} {label} interview questions and answers
         </h1>
         <p className="mt-4 text-lg text-slate-700 max-w-2xl leading-relaxed">{blurb}</p>
+        {topic === "ai-agents" && (
+          <Link
+            href={AI_PATH}
+            className="mt-6 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 rounded-2xl border-2 border-[#0b1020] bg-[#0b1020] text-white p-4 sm:p-5 max-w-3xl hover:bg-[#151b33]"
+          >
+            <span className="font-extrabold text-yellow-300">New to AI engineering?</span>
+            <span className="text-white/80 text-sm flex-1">Follow the learning path: a 10-minute setup, then five stages in order, each ending with a small project.</span>
+            <span className="font-bold whitespace-nowrap">Start here →</span>
+          </Link>
+        )}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`/questions-answers?topic=${topic}`}

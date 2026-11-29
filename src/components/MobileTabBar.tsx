@@ -19,6 +19,7 @@ const TABS = [
 ];
 
 const MORE = [
+  { href: "/ai-agents", label: "AI Agents & LLMs learning path" },
   { href: BASE, label: "All interview questions" },
   { href: "/docbar", label: "Docs" },
   { href: "/about", label: "About DevQnA" },

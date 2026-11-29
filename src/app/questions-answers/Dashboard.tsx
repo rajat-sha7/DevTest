@@ -44,6 +44,7 @@ const TONE: Record<string, string> = {
   javascript: "bg-yellow-300",
   "html-css": "bg-pink-300",
   "react-hooks": "bg-violet-300",
+  "ai-agents": "bg-emerald-300",
 };
 
 const TINT: Record<string, string> = {
@@ -52,6 +53,7 @@ const TINT: Record<string, string> = {
   javascript: "bg-yellow-100",
   "html-css": "bg-pink-100",
   "react-hooks": "bg-violet-100",
+  "ai-agents": "bg-emerald-100",
 };
 
 type Status = "all" | "todo" | "done" | "saved" | "review";

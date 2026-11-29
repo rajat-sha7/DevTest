@@ -22,6 +22,7 @@ import {
   topicPath,
 } from "@/lib/question-pages";
 import { cn } from "@/lib/utils";
+import { AI_PATH, STAGES, stageOf } from "@/lib/ai-path";
 
 type Props = { params: Promise<{ topic: string; slug: string }> };
 
@@ -59,6 +60,7 @@ export default async function QuestionPage({ params }: Props) {
   const { prev, next } = prevNext(q);
   const related = relatedQuestions(q);
   const articleId = `${abs(path)}#article`;
+  const stage = q.topic === "ai-agents" ? stageOf(q.id) : undefined;
 
   const schema = graph(
     webPage({ path, name: q.question, description, mainEntity: articleId, about: [label] }),
@@ -108,6 +110,24 @@ export default async function QuestionPage({ params }: Props) {
           </div>
           <h1 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.12]">{q.question}</h1>
 
+          {stage && (
+            <Link
+              href={`${AI_PATH}#${stage.slug}`}
+              className="mt-5 flex items-center gap-3 rounded-xl border-2 border-[#0b1020] bg-white px-4 py-3 hover:bg-yellow-50"
+            >
+              <span className="flex gap-1" aria-hidden>
+                {STAGES.map((s) => (
+                  <span key={s.n} className={cn("w-5 h-1.5 rounded-full", s.n < stage.n ? "bg-[#0b1020]" : s.n === stage.n ? "bg-yellow-400" : "bg-slate-200")} />
+                ))}
+              </span>
+              <span className="text-sm leading-snug">
+                <span className="font-extrabold">Learning path, stage {stage.n} of {STAGES.length}: {stage.title}</span>
+                <span className="text-slate-600"> · question {Number(q.id.slice(2)) - stage.from + 1} of {stage.to - stage.from + 1}</span>
+              </span>
+              <ArrowRight className="w-4 h-4 ml-auto shrink-0" />
+            </Link>
+          )}
+
           <div className="mt-6 text-[17px] leading-relaxed text-slate-800">
             <Markdown text={q.answer} />
           </div>
@@ -115,6 +135,13 @@ export default async function QuestionPage({ params }: Props) {
           {q.code && (
             <section className="mt-8" aria-label="Code example">
               <CodePanel code={q.code} lang={codeLang(q)} title="Code example" />
+              {stage && (
+                <p className="mt-3 text-sm text-slate-600">
+                  To run it: follow the one-time <Link href={`${AI_PATH}#setup`} className="font-semibold text-[#2b4bff] underline underline-offset-2">setup guide</Link>,
+                  add <code className="font-code bg-yellow-100 border border-yellow-300 rounded px-1">npm i {stage.packages}</code>, save the code as a .ts file and run{" "}
+                  <code className="font-code bg-yellow-100 border border-yellow-300 rounded px-1">npx tsx file.ts</code>. Anything marked <code className="font-code bg-yellow-100 border border-yellow-300 rounded px-1">declare</code> is a part you supply.
+                </p>
+              )}
             </section>
           )}
 

@@ -27,6 +27,7 @@ import { ListenControls } from "@/components/devqna/ListenControls";
 import { playgroundLink } from "@/lib/playground/share";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { AI_PATH, stageOf } from "@/lib/ai-path";
 
 interface AnswerDisplayProps {
   question: Question;
@@ -145,6 +146,7 @@ export function AnswerDisplay({
   const readMin = useMemo(() => Math.max(1, Math.round(question.answer.split(/\s+/).length / 200)), [question.answer]);
   const runHref = useMemo(() => playgroundHref(question), [question]);
   const codeLang = question.code ? detectLang(question.code, question.topic) : "ts";
+  const aiStage = stageOf(question.id);
 
   const copy = async (text: string, title: string) => {
     try {
@@ -260,6 +262,14 @@ export function AnswerDisplay({
           </section>
 
           {question.code && <CodePanel code={question.code} lang={codeLang} title="Example" runnable={runHref} />}
+          {question.topic === "ai-agents" && aiStage && (
+            <p className="mt-3 text-sm text-slate-600">
+              Stage {aiStage.n} of 5 · {aiStage.title}.{" "}
+              <a href={`${AI_PATH}#setup`} className="font-semibold text-[#2b4bff] underline underline-offset-2">How to run this example</a>
+              {" · "}
+              <a href={`${AI_PATH}#${aiStage.slug}`} className="font-semibold text-[#2b4bff] underline underline-offset-2">Learning path</a>
+            </p>
+          )}
 
           {practice && (
             <section className="mt-10 rounded-2xl border-2 border-[#0b1020] bg-white p-5 md:p-6 shadow-[5px_5px_0_#0b1020]">

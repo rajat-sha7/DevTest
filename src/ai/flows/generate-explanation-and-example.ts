@@ -10,6 +10,7 @@ const LANGUAGE_NAME: Record<string, string> = {
   javascript: 'JavaScript',
   'html-css': 'HTML/CSS',
   'react-hooks': 'React Hooks',
+  'ai-agents': 'AI Agents & LLMs (TypeScript)',
 };
 
 const BY_ID = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));

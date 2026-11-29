@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, Code2, FileText, Home, Info, ListChecks, Menu, Terminal, X } from "lucide-react";
+import { BookOpen, Bot, Code2, FileText, Home, Info, ListChecks, Menu, Terminal, X } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { BASE, TOPIC_IDS, TOPIC_INFO, topicPath } from "@/lib/question-pages";
 
@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/questions-answers", label: "Study app", Icon: BookOpen },
   { href: BASE, label: "All questions", Icon: ListChecks },
   { href: "/coding-round", label: "Coding round", Icon: Code2 },
+  { href: "/ai-agents", label: "AI learning path", Icon: Bot },
   { href: "/playground", label: "Playground", Icon: Terminal },
   { href: "/docbar", label: "Docs", Icon: FileText },
   { href: "/about", label: "About", Icon: Info },
@@ -24,6 +25,7 @@ const DOT: Record<string, string> = {
   javascript: "bg-yellow-400",
   "html-css": "bg-pink-400",
   "react-hooks": "bg-violet-400",
+  "ai-agents": "bg-emerald-400",
 };
 
 /**
