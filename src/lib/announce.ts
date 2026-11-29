@@ -1,5 +1,5 @@
 /** Bump the id when the message changes, so people who dismissed the old one see the new one. */
-export const ANNOUNCE_ID = "ai-agents-llm-2026";
+export const ANNOUNCE_ID = "ai-agents-llm-live-2026";
 export const ANNOUNCE_KEY = "devqna-announce-dismissed";
 
 /**
