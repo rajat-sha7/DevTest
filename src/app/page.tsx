@@ -350,25 +350,32 @@ export default function LandingPage() {
 
       {/* ---------- How it works ---------- */}
       <section className="bg-[#0b1020] text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20 grid lg:grid-cols-2 gap-12 lg:gap-16">
-          <div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20">
+          <div className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Three steps.</h2>
+            <p className="mt-3 text-slate-300">Pick what to practise, learn it with code you can run, and keep track of what you know.</p>
+          </div>
+          <div className="mt-9">
             <Steps steps={steps} />
           </div>
 
-          <div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Start gentle. Finish sharp.</h2>
-            <p className="mt-3 text-slate-300">
-              {total} questions across {TOPICS.length} topics. Pick a level to jump straight in.
-            </p>
-            <DifficultyMeter stats={levels} total={total} />
-            <Link
-              href="/playground"
-              className="group mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border-2 border-white font-bold hover:bg-white hover:text-[#0b1020] transition-colors"
-            >
-              Open the playground
-              <span className="text-slate-400 font-medium group-hover:text-slate-600">JS · TS · HTML/CSS</span>
-            </Link>
+          <div className="mt-16 md:mt-20 pt-14 md:pt-16 border-t border-white/10 grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-16">
+            <div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Start gentle. Finish sharp.</h2>
+              <p className="mt-3 text-slate-300">
+                {total} questions across {TOPICS.length} topics. Pick a level to jump straight in.
+              </p>
+              <Link
+                href="/playground"
+                className="group mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border-2 border-white font-bold hover:bg-white hover:text-[#0b1020] transition-colors"
+              >
+                Open the playground
+                <span className="text-slate-400 font-medium group-hover:text-slate-600">JS · TS · HTML/CSS</span>
+              </Link>
+            </div>
+            <div className="lg:-mt-9">
+              <DifficultyMeter stats={levels} total={total} />
+            </div>
           </div>
         </div>
       </section>

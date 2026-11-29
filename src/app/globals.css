@@ -139,6 +139,58 @@ html, body { overflow-x: hidden; }
   .anim-shine, .anim-pop-in { animation: none !important; }
 }
 
+/* ---- "three steps" illustrations ----
+   Each loop is 7s. Animations sit paused (showing their first frame) until the
+   card is on screen; with reduced motion they are removed and the base styles,
+   which show the finished state, are what people see. */
+.hiw-a { animation-duration: 7s; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(.4,0,.2,1); animation-fill-mode: both; animation-play-state: paused; }
+.hiw-on .hiw-a { animation-play-state: running; }
+
+/* 1: pick a topic, then slide difficulty to Hard */
+@keyframes hiw-pill { 0%, 14% { background: rgb(255 255 255 / .06); color: #cbd5e1; } 20%, 92% { background: #fde047; color: #0b1020; } 100% { background: rgb(255 255 255 / .06); color: #cbd5e1; } }
+@keyframes hiw-thumb { 0%, 34% { transform: translateX(0); } 46%, 92% { transform: translateX(200%); } 100% { transform: translateX(0); } }
+@keyframes hiw-cursor { 0% { transform: translate(-30px, 30px); opacity: 0; } 8% { opacity: 1; } 16% { transform: translate(var(--c1x), var(--c1y)); } 19% { transform: translate(var(--c1x), var(--c1y)) scale(.85); } 22%, 30% { transform: translate(var(--c1x), var(--c1y)); } 42% { transform: translate(var(--c2x), var(--c2y)); } 45% { transform: translate(var(--c2x), var(--c2y)) scale(.85); } 48%, 88% { transform: translate(var(--c2x), var(--c2y)); opacity: 1; } 96%, 100% { transform: translate(var(--c2x), var(--c2y)); opacity: 0; } }
+.hiw-pill { animation-name: hiw-pill; }
+.hiw-thumb { animation-name: hiw-thumb; }
+.hiw-cursor { animation-name: hiw-cursor; }
+
+/* 2: code types in, Run is pressed, output appears */
+@keyframes hiw-l1 { 0%, 4% { clip-path: inset(0 100% 0 0); } 16%, 92% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+@keyframes hiw-l2 { 0%, 16% { clip-path: inset(0 100% 0 0); } 28%, 92% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+@keyframes hiw-l3 { 0%, 28% { clip-path: inset(0 100% 0 0); } 38%, 92% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+@keyframes hiw-run { 0%, 44% { transform: scale(1); background: #fde047; } 47% { transform: scale(.9); background: #facc15; } 51%, 100% { transform: scale(1); background: #fde047; } }
+@keyframes hiw-out { 0%, 52% { opacity: 0; transform: translateY(6px); } 58%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.hiw-l1 { animation-name: hiw-l1; }
+.hiw-l2 { animation-name: hiw-l2; }
+.hiw-l3 { animation-name: hiw-l3; }
+.hiw-run { animation-name: hiw-run; }
+.hiw-out { animation-name: hiw-out; }
+
+/* 3: tick questions off, progress fills */
+@keyframes hiw-c1 { 0%, 12% { background: transparent; border-color: rgb(255 255 255 / .3); transform: scale(1); } 15% { transform: scale(1.25); } 18%, 92% { background: #34d399; border-color: #34d399; transform: scale(1); } 100% { background: transparent; border-color: rgb(255 255 255 / .3); } }
+@keyframes hiw-c2 { 0%, 32% { background: transparent; border-color: rgb(255 255 255 / .3); transform: scale(1); } 35% { transform: scale(1.25); } 38%, 92% { background: #34d399; border-color: #34d399; transform: scale(1); } 100% { background: transparent; border-color: rgb(255 255 255 / .3); } }
+@keyframes hiw-c3 { 0%, 52% { background: transparent; border-color: rgb(255 255 255 / .3); transform: scale(1); } 55% { transform: scale(1.25); } 58%, 92% { background: #34d399; border-color: #34d399; transform: scale(1); } 100% { background: transparent; border-color: rgb(255 255 255 / .3); } }
+@keyframes hiw-t1 { 0%, 14% { opacity: 0; } 18%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hiw-t2 { 0%, 34% { opacity: 0; } 38%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hiw-t3 { 0%, 54% { opacity: 0; } 58%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hiw-bar { 0%, 14% { transform: scaleX(0); } 20%, 34% { transform: scaleX(.34); } 40%, 54% { transform: scaleX(.67); } 60%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.hiw-c1 { animation-name: hiw-c1; } .hiw-c2 { animation-name: hiw-c2; } .hiw-c3 { animation-name: hiw-c3; }
+.hiw-t1 { animation-name: hiw-t1; } .hiw-t2 { animation-name: hiw-t2; } .hiw-t3 { animation-name: hiw-t3; }
+.hiw-bar { animation-name: hiw-bar; transform-origin: left; }
+@keyframes hiw-cap { 0%, 44% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hiw-n0 { 0%, 16% { opacity: 1; } 18%, 98% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes hiw-n1 { 0%, 16% { opacity: 0; } 18%, 36% { opacity: 1; } 38%, 100% { opacity: 0; } }
+@keyframes hiw-n2 { 0%, 36% { opacity: 0; } 38%, 56% { opacity: 1; } 58%, 100% { opacity: 0; } }
+@keyframes hiw-n3 { 0%, 56% { opacity: 0; } 58%, 92% { opacity: 1; } 100% { opacity: 0; } }
+.hiw-cap { animation-name: hiw-cap; }
+.hiw-n0 { animation-name: hiw-n0; opacity: 0; } .hiw-n1 { animation-name: hiw-n1; opacity: 0; }
+.hiw-n2 { animation-name: hiw-n2; opacity: 0; } .hiw-n3 { animation-name: hiw-n3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hiw-a { animation: none !important; }
+  .hiw-cursor { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
