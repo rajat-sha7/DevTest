@@ -81,12 +81,7 @@ export function Hero3D({ children }: { children: ReactNode }) {
         {/* plates behind */}
         <div
           aria-hidden
-          className="absolute inset-x-6 -bottom-5 top-6 rounded-2xl border-2 border-[#0b1020] bg-pink-400"
-          style={{ transform: "translateZ(-60px)" }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-x-3 -bottom-2.5 top-3 rounded-2xl border-2 border-[#0b1020] bg-yellow-300"
+          className="absolute inset-x-3 -bottom-3 top-3 rounded-2xl border-2 border-[#0b1020] bg-[#dfe5ff]"
           style={{ transform: "translateZ(-30px)" }}
         />
 

@@ -149,27 +149,27 @@ export default function LandingPage() {
       <AnnouncementBar />
       {/* ---------- Hero ---------- */}
       <div
-        className="relative bg-[#2b4bff] text-white"
+        className="relative bg-[#fff8ec] text-[#0b1020] border-b-2 border-[#0b1020]"
         style={{
-          backgroundImage: "radial-gradient(rgb(255 255 255 / .16) 1.3px, transparent 1.3px)",
+          backgroundImage: "radial-gradient(rgb(11 16 32 / .07) 1.2px, transparent 1.2px)",
           backgroundSize: "26px 26px",
         }}
       >
-        <header data-site-header className="sticky top-0 z-20 bg-[#2b4bff]/95 backdrop-blur border-b-2 border-[#0b1020]">
+        <header data-site-header className="sticky top-0 z-20 bg-[#fff8ec]/95 backdrop-blur border-b-2 border-[#0b1020]">
           <div className="max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between">
             <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2">
               <LogoMark />
               DevQnA
             </Link>
             <nav className="flex items-center gap-0 sm:gap-2 text-sm sm:text-[15px] font-medium">
-              <a href="#topics" className="px-3 py-2 rounded-lg hover:bg-white/15 hidden md:block">Topics</a>
-              <Link href="/coding-round" className="px-2 sm:px-3 py-2 rounded-lg hover:bg-white/15 whitespace-nowrap">Coding round</Link>
-              <Link href="/playground" className="px-3 py-2 rounded-lg hover:bg-white/15 hidden sm:block">Playground</Link>
-              <Link href="/about" className="px-3 py-2 rounded-lg hover:bg-white/15 hidden lg:block">About</Link>
+              <a href="#topics" className="px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 hidden md:block">Topics</a>
+              <Link href="/coding-round" className="px-2 sm:px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 whitespace-nowrap">Coding round</Link>
+              <Link href="/playground" className="px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 hidden sm:block">Playground</Link>
+              <Link href="/about" className="px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 hidden lg:block">About</Link>
               <details className="relative md:hidden">
                 <summary
                   aria-label="More links"
-                  className="list-none cursor-pointer w-10 h-10 rounded-lg hover:bg-white/15 flex items-center justify-center text-xl leading-none [&::-webkit-details-marker]:hidden"
+                  className="list-none cursor-pointer w-10 h-10 rounded-lg hover:bg-[#0b1020]/5 flex items-center justify-center text-xl leading-none [&::-webkit-details-marker]:hidden"
                 >
                   ☰
                 </summary>
@@ -198,37 +198,31 @@ export default function LandingPage() {
               Now covers React 19 &amp; Next.js 15
             </p>
             <h1 className="mt-5 sm:mt-6 text-[2.5rem] leading-[1.06] sm:text-5xl md:text-6xl font-extrabold leading-[1.04] tracking-tight">
-              Crack the frontend questions you&apos;ll{" "}
-              <span
-                className="inline-block bg-yellow-300 text-[#0b1020] px-3 -rotate-1 border-2 border-[#0b1020]"
-                style={hardShadow(4)}
-              >
-                actually
-              </span>{" "}
+              Prepare for the frontend questions you&apos;ll{" "}
+              <span className="text-[#2b4bff] underline decoration-yellow-300 decoration-[0.18em] underline-offset-[0.12em]">actually</span>{" "}
               be asked.
             </h1>
-            <p className="mt-5 sm:mt-7 text-base sm:text-lg md:text-xl text-blue-50 leading-relaxed max-w-xl">
+            <p className="mt-5 sm:mt-7 text-base sm:text-lg md:text-xl text-slate-700 leading-relaxed max-w-xl">
               Clear answers and runnable code for Next.js, React, JavaScript and CSS, plus timed coding tasks. Free, no account needed.
             </p>
             <div className="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
                 href="/questions-answers"
-                className="px-7 py-4 rounded-xl text-center bg-yellow-300 text-[#0b1020] text-base sm:text-lg font-extrabold border-2 border-[#0b1020] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-transform"
-                style={hardShadow(5)}
+                className="px-7 py-4 rounded-xl text-center bg-[#0b1020] text-white text-base sm:text-lg font-bold border-2 border-[#0b1020] hover:bg-[#2b4bff] transition-colors"
               >
-                Start practising →
+                Start practising
               </Link>
               <Link
                 href="/coding-round"
-                className="px-7 py-4 rounded-xl text-center border-2 border-white text-base sm:text-lg font-bold hover:bg-white hover:text-[#2b4bff] transition-colors"
+                className="px-7 py-4 rounded-xl text-center bg-white border-2 border-[#0b1020] text-base sm:text-lg font-bold hover:bg-[#0b1020]/5 transition-colors"
               >
                 Try a coding task
               </Link>
             </div>
-            <ul className="mt-7 sm:mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm sm:text-base font-medium text-blue-50">
+            <ul className="mt-7 sm:mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm sm:text-base font-medium text-slate-700">
               {["Easy to hard", "Runnable code in every answer", "Saves your progress"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-yellow-300 text-[#0b1020] text-xs font-black flex items-center justify-center">✓</span>
+                  <span className="w-5 h-5 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center">✓</span>
                   {t}
                 </li>
               ))}
@@ -514,7 +508,11 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm">
-            <span>© {new Date().getFullYear()} DevQnA · {SITE_HOST}</span>
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>© {new Date().getFullYear()} DevQnA · {SITE_HOST}</span>
+              <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+              <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+            </span>
             <a href="#top" className="group inline-flex items-center gap-1.5 font-semibold text-slate-300 hover:text-white">
               Back to top <span className="inline-block transition-transform group-hover:-translate-y-0.5" aria-hidden>↑</span>
             </a>

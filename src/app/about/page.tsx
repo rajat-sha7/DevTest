@@ -202,6 +202,8 @@ export default function AboutPage() {
             <Link href="/questions-answers" className="hover:text-white">Questions</Link>
             <Link href="/coding-round" className="hover:text-white">Coding round</Link>
             <Link href="/playground" className="hover:text-white">Playground</Link>
+            <Link href="/privacy" className="hover:text-white">Privacy</Link>
+            <Link href="/terms" className="hover:text-white">Terms</Link>
           </div>
         </div>
       </footer>

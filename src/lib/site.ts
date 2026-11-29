@@ -13,6 +13,7 @@ export const SITE = {
     "Practice Next.js, React, JavaScript and HTML/CSS interview questions with clear answers and runnable code, plus timed coding tasks and a live JavaScript, TypeScript and HTML playground. Free, no account needed.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.devqna.online").replace(/\/+$/, ""),
   locale: "en_US",
+  contactEmail: "hello@devqna.online",
   themeColor: "#2b4bff",
   keywords: [
     "frontend interview questions",
@@ -26,6 +27,9 @@ export const SITE = {
     "typescript playground",
   ],
 } as const;
+
+/** "Last updated" date shown on the Privacy Policy and Terms pages. Bump it when either changes. */
+export const LEGAL_UPDATED = "29 November 2026";
 
 /** Bare host for display, e.g. "www.devqna.online". */
 export const SITE_HOST = new URL(SITE.url).host;

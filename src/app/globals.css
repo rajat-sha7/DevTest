@@ -204,11 +204,6 @@ html, body { overflow-x: hidden; }
 
 /* ---- announcement bar ---- */
 [data-announce-dismissed] .announce-bar { display: none; }
-@keyframes announce-shine { from { transform: translateX(0); } to { transform: translateX(450%); } }
-@keyframes announce-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
-.announce-shine { animation: announce-shine 6s ease-in-out infinite; }
-.announce-dot { animation: announce-dot 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .announce-shine, .announce-dot { animation: none; } }
 
 /* ---- page transitions (driven by components/PageTransitions.tsx via the View Transitions API) ---- */
 /* the outgoing page eases back and fades; the incoming one rises in just behind it */

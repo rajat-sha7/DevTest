@@ -63,7 +63,13 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-5 py-4 text-xs">© {new Date().getFullYear()} {SITE.name}</div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 py-4 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <span>© {new Date().getFullYear()} {SITE.name}</span>
+          <span className="flex gap-4">
+            <Link href="/privacy" className="hover:text-white">Privacy</Link>
+            <Link href="/terms" className="hover:text-white">Terms</Link>
+          </span>
+        </div>
       </div>
     </footer>
   );
