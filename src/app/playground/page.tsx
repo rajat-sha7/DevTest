@@ -617,7 +617,7 @@ export default function Playground() {
 
           <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
             <span className="sm:w-24 shrink-0 sm:pt-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">Examples</span>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 m-scroll-row">
               {examples.map((ex) => (
                 <button
                   key={ex.name}
@@ -634,7 +634,7 @@ export default function Playground() {
 
           <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
             <span className="sm:w-24 shrink-0 sm:pt-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">Challenges</span>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 m-scroll-row">
               {CHALLENGES.map((c) => (
                 <button
                   key={c.id}
@@ -707,7 +707,7 @@ export default function Playground() {
       )}
 
       {/* panes */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5 sm:gap-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5 sm:gap-6">
         {/* editor */}
         <div className="min-w-0 flex flex-col rounded-2xl overflow-hidden border-2 border-[#0b1020] bg-[#0b1020] shadow-[5px_5px_0_#0b1020] sm:shadow-[8px_8px_0_#0b1020] mb-1.5 sm:mb-2">
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-[#161c33] border-b border-white/10">
@@ -875,7 +875,7 @@ export default function Playground() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#0b1020] text-white text-sm font-bold px-5 py-2.5 border-2 border-yellow-300"
+          className="fixed bottom-[calc(var(--tabbar)+20px)] left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#0b1020] text-white text-sm font-bold px-5 py-2.5 border-2 border-yellow-300"
           style={{ animation: "pg-pop .3s ease-out both" }}
         >
           {toast}

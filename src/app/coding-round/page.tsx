@@ -343,7 +343,7 @@ function Workspace() {
   );
 
   return (
-    <div className="h-screen flex flex-col bg-[#fff8ec] text-[#0b1020] overflow-hidden">
+    <div className="h-[calc(100dvh-var(--tabbar))] flex flex-col bg-[#fff8ec] text-[#0b1020] overflow-hidden">
       <DataSafetyBanner study={study} />
 
       {/* ---------------- top bar ---------------- */}
@@ -405,7 +405,7 @@ function Workspace() {
       </div>
 
       {/* ---------------- workspace ---------------- */}
-      <div className="flex-1 min-h-0 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-4 p-3 lg:p-4">
+      <div className="flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-4 p-3 lg:p-4">
         {/* problem */}
         <section data-vt-pane="cr-problem" className={cn("min-h-0 overflow-y-auto custom-scrollbar rounded-2xl border-2 border-[#0b1020] bg-white p-5 md:p-6", pane === "problem" ? "block" : "hidden lg:block")}>
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -745,7 +745,7 @@ export default function CodingRoundPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-full flex items-center justify-center bg-[#fff8ec]">
+        <div className="h-[calc(100dvh-var(--tabbar))] w-full flex items-center justify-center bg-[#fff8ec]">
           <LogoMark className="w-14 h-14 text-xl rounded-xl shadow-[4px_4px_0_#0b1020] animate-bounce" />
         </div>
       }

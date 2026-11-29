@@ -1,3 +1,4 @@
+import { MobileMenu } from "@/components/MobileMenu";
 import Link from "next/link";
 import { ALL_QUESTIONS, TOPICS, type Question, type Topic } from "@/lib/questions";
 import { BASE, questionPath, topicPath } from "@/lib/question-pages";
@@ -157,29 +158,18 @@ export default function LandingPage() {
       >
         <header data-site-header className="sticky top-0 z-20 bg-[#fff8ec]/95 backdrop-blur border-b-2 border-[#0b1020]">
           <div className="max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between">
-            <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2">
-              <LogoMark />
-              DevQnA
-            </Link>
+            <div className="flex items-center gap-1.5">
+              <MobileMenu />
+              <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2">
+                <LogoMark />
+                DevQnA
+              </Link>
+            </div>
             <nav className="flex items-center gap-0 sm:gap-2 text-sm sm:text-[15px] font-medium">
               <a href="#topics" className="px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 hidden md:block">Topics</a>
-              <Link href="/coding-round" className="px-2 sm:px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 whitespace-nowrap">Coding round</Link>
+              <Link href="/coding-round" className="px-2 sm:px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 whitespace-nowrap hidden md:block">Coding round</Link>
               <Link href="/playground" className="px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 hidden sm:block">Playground</Link>
               <Link href="/about" className="px-3 py-2 rounded-lg hover:bg-[#0b1020]/5 hidden lg:block">About</Link>
-              <details className="relative md:hidden">
-                <summary
-                  aria-label="More links"
-                  className="list-none cursor-pointer w-10 h-10 rounded-lg hover:bg-[#0b1020]/5 flex items-center justify-center text-xl leading-none [&::-webkit-details-marker]:hidden"
-                >
-                  ☰
-                </summary>
-                <div className="absolute right-0 top-12 w-48 rounded-xl bg-white text-[#0b1020] border-2 border-[#0b1020] p-1.5 shadow-[4px_4px_0_#0b1020]">
-                  <a href="#topics" className="block px-3 py-2.5 rounded-lg font-semibold hover:bg-yellow-200">Topics</a>
-                  <Link href="/playground" className="block px-3 py-2.5 rounded-lg font-semibold hover:bg-yellow-200">Playground</Link>
-                  <Link href="/questions-answers" className="block px-3 py-2.5 rounded-lg font-semibold hover:bg-yellow-200">All questions</Link>
-                  <Link href="/about" className="block px-3 py-2.5 rounded-lg font-semibold hover:bg-yellow-200">About</Link>
-                </div>
-              </details>
               <Link
                 href="/questions-answers"
                 className="ml-1 px-3 sm:px-4 py-2 rounded-lg bg-yellow-300 whitespace-nowrap text-[#0b1020] font-bold border-2 border-[#0b1020] hover:-translate-y-0.5 transition-transform"
@@ -250,7 +240,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="mt-8 sm:mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mt-8 sm:mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-6 m-snap-row">
             {topics.map((t, idx) => {
               const c = CARD[t.id];
               return (
@@ -325,7 +315,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Warm up with these.</h2>
           <p className="mt-3 text-base sm:text-lg text-slate-700">Short answer first. Open the full explanation when you want more.</p>
-          <div className="mt-8 sm:mt-10 grid md:grid-cols-2 gap-6">
+          <div className="mt-8 sm:mt-10 grid md:grid-cols-2 gap-6 m-snap-row">
             {featured.map((q, idx) => (
               <Reveal key={q.id} delay={(idx % 2) * 100} className="h-full">
                 <Link
@@ -359,7 +349,7 @@ export default function LandingPage() {
             <Steps steps={steps} />
           </div>
 
-          <div className="mt-16 md:mt-20 pt-14 md:pt-16 border-t border-white/10 grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-16">
+          <div className="mt-16 md:mt-20 pt-14 md:pt-16 border-t border-white/10 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-16">
             <div>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Start gentle. Finish sharp.</h2>
               <p className="mt-3 text-slate-300">
@@ -387,7 +377,7 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{ backgroundImage: "radial-gradient(rgb(11 16 32 / .18) 1.3px, transparent 1.3px)", backgroundSize: "22px 22px" }}
         />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20 grid lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-14 items-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-14 items-center">
           <Reveal>
             <p className="inline-block px-3 py-1 rounded-full bg-[#0b1020] text-yellow-300 text-xs font-bold tracking-widest uppercase">Free · no account</p>
             <h2 className="mt-4 text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.02]">Interview coming up?</h2>
@@ -454,8 +444,8 @@ export default function LandingPage() {
       {/* ---------- Footer ---------- */}
       <footer className="relative bg-[#0b1020] text-slate-400">
         <div className="max-w-6xl mx-auto px-4 sm:px-5 pt-12 pb-8">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+            <div className="col-span-2 lg:col-span-1">
               <Link href="/" className="inline-flex items-center gap-2 text-white font-extrabold text-xl tracking-tight">
                 <LogoMark />
                 DevQnA

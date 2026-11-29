@@ -206,7 +206,7 @@ export function AnswerDisplay({
       <h1 className="mt-4 text-2xl md:text-4xl font-extrabold tracking-tight text-[#0b1020] leading-[1.15]">{question.question}</h1>
 
       {/* actions */}
-      <div className="mt-6 flex flex-wrap gap-2.5">
+      <div className="mt-6 flex flex-wrap gap-2.5 m-scroll-row">
         <button
           onClick={onToggleDone}
           aria-pressed={isDone}

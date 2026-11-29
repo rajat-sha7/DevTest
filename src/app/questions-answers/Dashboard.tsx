@@ -410,7 +410,7 @@ function DashboardContent({ index }: { index: QuestionMeta[] }) {
   );
 
   return (
-    <div className="flex h-screen bg-[#fff8ec] text-[#0b1020] overflow-hidden">
+    <div className="flex h-[calc(100dvh-var(--tabbar))] bg-[#fff8ec] text-[#0b1020] overflow-hidden">
       {sidebar && (
         <div className="fixed inset-0 bg-[#0b1020]/40 backdrop-blur-[2px] z-[45] md:hidden" onClick={() => setSidebar(false)} />
       )}
@@ -769,7 +769,7 @@ export function Dashboard({ index }: { index: QuestionMeta[] }) {
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-full flex items-center justify-center bg-[#fff8ec]">
+        <div className="h-[calc(100dvh-var(--tabbar))] w-full flex items-center justify-center bg-[#fff8ec]">
           <LogoMark className="w-14 h-14 text-xl rounded-xl shadow-[4px_4px_0_#0b1020] animate-bounce" />
         </div>
       }

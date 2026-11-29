@@ -349,3 +349,51 @@ html[data-vt="swap"]::view-transition-new(cr-code) { animation: vt-in .38s cubic
   .pi-tick { opacity: 1; }
   .pi-resolve { fill: #10b981; }
 }
+
+/* ---- mobile app shell ----
+   --tabbar is the height of the bottom tab bar (MobileTabBar), 0 on tablet/desktop.
+   Full-height screens use calc(100dvh - var(--tabbar)) so nothing hides behind it. */
+:root { --tabbar: 0px; }
+@media (max-width: 767px) {
+  :root { --tabbar: calc(54px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: var(--tabbar); }
+}
+
+/* One-line, swipeable row of buttons/chips on phones (wraps normally from sm up). */
+@media (max-width: 639px) {
+  .m-scroll-row {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .m-scroll-row::-webkit-scrollbar { display: none; }
+  .m-scroll-row > * { flex-shrink: 0; }
+}
+
+/* Card lists become a horizontal, snapping carousel on phones (normal grid from md up). */
+@media (max-width: 767px) {
+  .m-snap-row {
+    display: flex !important;
+    gap: 14px !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    margin-inline: -1rem;
+    padding: 6px 1rem 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .m-snap-row::-webkit-scrollbar { display: none; }
+  /* every card in a row stretches to the tallest one: wrappers drop their own height
+     (h-full would stop the stretch) and whatever is inside fills the stretched wrapper */
+  .m-snap-row { align-items: stretch !important; }
+  .m-snap-row > * { flex: 0 0 84%; scroll-snap-align: start; height: auto !important; align-self: stretch; display: flex; flex-direction: column; }
+  .m-snap-row > * > :only-child { flex: 1 1 auto; }
+  /* the desktop "lift on hover" (translate up/left) gets stuck after a tap on touch screens
+     and pushes the card's top border outside the scroll area, where it is clipped */
+  .m-snap-row * { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; }
+}

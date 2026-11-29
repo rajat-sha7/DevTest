@@ -1,3 +1,4 @@
+import { MobileTabBar } from "@/components/MobileTabBar";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -59,6 +60,8 @@ export const viewport: Viewport = {
   themeColor: SITE.themeColor,
   width: "device-width",
   initialScale: 1,
+  // lets the bottom tab bar extend under the iPhone home indicator (padded with safe-area insets)
+  viewportFit: "cover",
 };
 
 const siteSchema = graph(organization(), website());
@@ -89,6 +92,7 @@ export default function RootLayout({
         <PageTransitions />
         {children}
         <Mascot questions={mascotQuestions} />
+        <MobileTabBar />
         <Toaster />
       </body>
     </html>

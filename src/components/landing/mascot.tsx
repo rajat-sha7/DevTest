@@ -239,7 +239,7 @@ export function Mascot({ questions }: { questions: MascotQuestion[] }) {
   const sleepy = mood === "sleepy";
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-1 z-40 h-24 overflow-visible print:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar)+4px)] z-40 h-24 overflow-visible print:hidden">
       <div
         ref={walkerRef}
         data-mascot

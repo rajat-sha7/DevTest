@@ -214,7 +214,7 @@ export function Steps({ steps }: { steps: { title: string; body: string }[] }) {
   const [seenRef, seen] = useInView<HTMLDivElement>(0.2);
   return (
     <div ref={seenRef}>
-      <ol ref={ref} className={`grid md:grid-cols-3 gap-5 ${on ? "hiw-on" : ""}`}>
+      <ol ref={ref} className={`grid md:grid-cols-3 gap-5 m-snap-row ${on ? "hiw-on" : ""}`}>
         {steps.map((s, i) => {
           const Graphic = GRAPHICS[i] ?? GRAPHICS[0];
           const delay = i * 140;

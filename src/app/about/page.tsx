@@ -1,3 +1,4 @@
+import { MobileMenu } from "@/components/MobileMenu";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/Logo";
@@ -73,10 +74,13 @@ export default function AboutPage() {
 
       <header data-site-header className="sticky top-0 z-20 bg-[#2b4bff]/95 backdrop-blur border-b-2 border-[#0b1020] text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between">
-          <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2">
-            <LogoMark />
-            DevQnA
-          </Link>
+          <div className="flex items-center gap-1.5">
+            <MobileMenu tone="dark" />
+            <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2">
+              <LogoMark />
+              DevQnA
+            </Link>
+          </div>
           <nav className="flex items-center gap-1 sm:gap-2 text-sm sm:text-[15px] font-medium">
             <Link href="/coding-round" className="px-2 sm:px-3 py-2 rounded-lg hover:bg-white/15 hidden sm:block">Coding round</Link>
             <Link href="/playground" className="px-2 sm:px-3 py-2 rounded-lg hover:bg-white/15 hidden sm:block">Playground</Link>
@@ -161,7 +165,7 @@ export default function AboutPage() {
 
         {/* privacy */}
         <section className="bg-[#0b1020] text-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-5 py-12 md:py-16 grid md:grid-cols-[1fr_1.3fr] gap-8 items-start">
+          <div className="max-w-6xl mx-auto px-4 sm:px-5 py-12 md:py-16 grid grid-cols-[minmax(0,1fr)] md:grid-cols-[1fr_1.3fr] gap-8 items-start">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Your data stays with you</h2>
             <div className="space-y-4 text-slate-300 leading-relaxed">
               <p>

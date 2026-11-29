@@ -1,3 +1,4 @@
+import { MobileMenu } from "@/components/MobileMenu";
 import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 import { SITE } from "@/lib/site";
@@ -10,10 +11,13 @@ export function SiteHeader() {
   return (
     <header data-site-header className="sticky top-0 z-20 bg-[#2b4bff]/95 backdrop-blur border-b-2 border-[#0b1020] text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between">
-        <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2">
-          <LogoMark />
-          {SITE.name}
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <MobileMenu tone="dark" />
+          <Link href="/" className="font-extrabold text-xl tracking-tight flex items-center gap-2">
+            <LogoMark />
+            {SITE.name}
+          </Link>
+        </div>
         <nav className="flex items-center gap-1 sm:gap-2 text-sm sm:text-[15px] font-medium">
           <Link href={BASE} className="px-2 sm:px-3 py-2 rounded-lg hover:bg-white/15 hidden md:block">Questions</Link>
           <Link href="/coding-round" className="px-2 sm:px-3 py-2 rounded-lg hover:bg-white/15 hidden sm:block">Coding round</Link>
