@@ -109,11 +109,23 @@ export function Hero3D({ children }: { children: ReactNode }) {
           className="hidden sm:block absolute -bottom-4 -left-4 lg:-left-8"
           style={{ transform: "translateZ(50px)" }}
         >
-          <div className="bg-white text-slate-900 border-2 border-[#0b1020] rounded-xl px-4 py-3 shadow-[4px_4px_0_#0b1020]">
-            <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
+          <div className="anim-drift bg-white text-slate-900 border-2 border-[#0b1020] rounded-xl px-4 py-3 shadow-[4px_4px_0_#0b1020]" style={{ ["--r" as string]: "-2deg" }}>
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
               <span className="w-5 h-5 rounded-full bg-emerald-500 text-white text-xs flex items-center justify-center">✓</span>
               Answer + code
             </div>
+          </div>
+        </div>
+        <div
+          aria-hidden
+          className="hidden sm:block absolute -top-5 -right-3 lg:-right-6"
+          style={{ transform: "translateZ(70px)" }}
+        >
+          <div
+            className="anim-drift bg-yellow-300 text-[#0b1020] border-2 border-[#0b1020] rounded-xl px-3.5 py-2 shadow-[4px_4px_0_#0b1020] text-sm font-extrabold"
+            style={{ ["--r" as string]: "3deg", animationDelay: "-3.5s" }}
+          >
+            ▶ Runs in browser
           </div>
         </div>
       </div>

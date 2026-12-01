@@ -108,7 +108,7 @@ html, body { overflow-x: hidden; }
 .anim-progress { transform-origin: left; animation: progress var(--dur, 7s) linear both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-marquee, .anim-progress { animation: none !important; }
+  .anim-marquee, .anim-progress, .anim-drift { animation: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 

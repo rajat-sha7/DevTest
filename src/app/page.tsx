@@ -80,9 +80,8 @@ export default function LandingPage() {
   // AI Agents & LLMs gets its own section below, so the main grid keeps the web-dev topics
   const topics = TOPICS.filter((t) => t.id !== "ai-agents").map((t) => ({ ...t, list: byTopic(t.id) }));
   const aiList = byTopic("ai-agents");
-  const aiPicks = [0, 2, 16, 20, 31, 35].map((i) => aiList[i]).filter(Boolean);
+  const aiPicks = [0, 16, 20, 35].map((i) => aiList[i]).filter(Boolean);
   const aiSources = new Set(aiList.flatMap((q) => [...q.answer.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => m[1]))).size;
-  const featured = [pick("nextjs", 0), pick("react", 4), pick("javascript", 8), pick("react-hooks", 3)];
   const heroItems: HeroItem[] = [pick("react-hooks", 3), pick("nextjs", 0), pick("javascript", 8), pick("react", 4)].map((q) => ({
     id: q.id,
     topicLabel: TOPICS.find((t) => t.id === q.topic)?.label ?? "",
@@ -90,10 +89,10 @@ export default function LandingPage() {
     difficulty: q.difficulty,
     diffChip: DIFF[q.difficulty],
     question: q.question,
-    summary: summary(q.answer, 200),
+    summary: summary(q.answer, 120),
     code: (q.code ?? "").split("\n").slice(0, 8).join("\n"),
   }));
-  const rounds = [CODING_ROUND_QUESTIONS[1], CODING_ROUND_QUESTIONS[2], CODING_ROUND_QUESTIONS[5]];
+  const rounds = [CODING_ROUND_QUESTIONS[1], CODING_ROUND_QUESTIONS[5]];
   const counts = { Easy: 0, Medium: 0, Hard: 0 } as Record<string, number>;
   ALL_QUESTIONS.forEach((q) => counts[q.difficulty]++);
   const levels: LevelStat[] = (["Easy", "Medium", "Hard"] as const).map((level) => ({
@@ -106,9 +105,9 @@ export default function LandingPage() {
     q.topic === "javascript" ? !!q.code && !/^\s*(import|export)\s/m.test(q.code) : q.topic === "html-css" && !!q.code?.trimStart().startsWith("<")
   ).length;
   const steps = [
-    { title: "Choose a topic and difficulty", body: `${TOPICS.length} topics, each split into Easy, Medium and Hard. Refresh the basics, or jump straight to Hard if your interview is close.` },
-    { title: "Read the answer, then run the code", body: `Every answer comes with a code example, and ${runnable} JavaScript and HTML/CSS examples open in the playground in one click.` },
-    { title: "Mark what you know", body: "Mastered, review later or bookmarked: progress is saved in your browser, so you always see what is left." },
+    { title: "Choose a topic and difficulty", body: "Easy, Medium or Hard. Go straight to Hard if your interview is close." },
+    { title: "Read the answer, then run the code", body: "Every answer has code you can open in the playground." },
+    { title: "Mark what you know", body: "Progress is saved in your browser." },
   ];
 
   const appId = abs("/#app");
@@ -200,7 +199,7 @@ export default function LandingPage() {
               be asked.
             </h1>
             <p className="mt-5 sm:mt-7 text-base sm:text-lg md:text-xl text-slate-700 leading-relaxed max-w-xl">
-              Clear answers and runnable code for Next.js, React, JavaScript and CSS, plus timed coding tasks. Free, no account needed.
+              Clear answers and runnable code for Next.js, React, JavaScript and CSS. Free, no account.
             </p>
             <div className="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
@@ -216,14 +215,6 @@ export default function LandingPage() {
                 Try a coding task
               </Link>
             </div>
-            <ul className="mt-7 sm:mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm sm:text-base font-medium text-slate-700">
-              {["Easy to hard", "Runnable code in every answer", "Saves your progress"].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center">✓</span>
-                  {t}
-                </li>
-              ))}
-            </ul>
           </div>
 
           <Hero3D>
@@ -240,7 +231,6 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Pick your battle.</h2>
-              <p className="mt-3 text-base sm:text-lg text-slate-700">Every topic runs from easy warm-ups to hard interview questions.</p>
             </div>
             <Link href="/questions-answers" className="font-bold underline decoration-4 decoration-yellow-300 underline-offset-4 hover:decoration-[#2b4bff]">
               Browse everything →
@@ -259,7 +249,7 @@ export default function LandingPage() {
                     <h3 className="text-2xl font-extrabold">{t.label}</h3>
                     <p className={`mt-2 leading-relaxed ${c.sub}`}>{BLURB[t.id]}</p>
                     <ul className="mt-5 space-y-2.5 flex-1">
-                      {[0, 3, 7].map((i) => (
+                      {[0, 7].map((i) => (
                         <li key={i}>
                           {/* sits above the card-wide link so it opens this exact question */}
                           <Link
@@ -327,8 +317,7 @@ export default function LandingPage() {
               </span>
               <h2 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">AI Agents &amp; LLMs</h2>
               <p className="mt-4 text-base sm:text-lg text-white/75 leading-relaxed">
-                {aiList.length} questions for AI engineer and full-stack interviews: transformers, prompting, RAG, tool calling, MCP,
-                agent loops, evals and safety. Start with a 10-minute setup, then work through five stages in order. Each answer has an explanation, a TypeScript example and links to the papers and docs behind it.
+                Prompting, RAG, tool calling, MCP, agent loops and evals, in five stages with TypeScript examples.
               </p>
               <dl className="mt-7 grid grid-cols-3 gap-3 max-w-md">
                 {[
@@ -378,40 +367,11 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- Warm-up ---------- */}
-      <section className="border-y-2 border-[#0b1020] bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Warm up with these.</h2>
-          <p className="mt-3 text-base sm:text-lg text-slate-700">Short answer first. Open the full explanation when you want more.</p>
-          <div className="mt-8 sm:mt-10 grid md:grid-cols-2 gap-6 m-snap-row">
-            {featured.map((q, idx) => (
-              <Reveal key={q.id} delay={(idx % 2) * 100} className="h-full">
-                <Link
-                  href={qHref(q)}
-                  className="block h-full rounded-2xl p-5 sm:p-6 bg-[#fff8ec] border-2 border-[#0b1020] transition-all duration-200 hover:-translate-x-1 hover:-translate-y-1"
-                  style={hardShadow(5)}
-                >
-                  <div className="flex gap-2 text-xs font-bold">
-                    <span className={`px-2.5 py-1 rounded-full border border-[#0b1020] ${CHIP[q.topic]}`}>
-                      {TOPICS.find((t) => t.id === q.topic)?.label}
-                    </span>
-                    <span className={`px-2.5 py-1 rounded-full border border-[#0b1020] ${DIFF[q.difficulty]}`}>{q.difficulty}</span>
-                  </div>
-                  <h3 className="mt-4 text-xl font-bold leading-snug">{q.question}</h3>
-                  <p className="mt-2 text-slate-700 leading-relaxed">{summary(q.answer, 170)}</p>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ---------- How it works ---------- */}
       <section className="bg-[#0b1020] text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-5 py-14 md:py-20">
           <div className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Three steps.</h2>
-            <p className="mt-3 text-slate-300">Pick what to practise, learn it with code you can run, and keep track of what you know.</p>
           </div>
           <div className="mt-9">
             <Steps steps={steps} />
@@ -420,9 +380,6 @@ export default function LandingPage() {
           <div className="mt-16 md:mt-20 pt-14 md:pt-16 border-t border-white/10 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-16">
             <div>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Start gentle. Finish sharp.</h2>
-              <p className="mt-3 text-slate-300">
-                {total} questions across {TOPICS.length} topics. Pick a level to jump straight in.
-              </p>
               <Link
                 href="/playground"
                 className="group mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border-2 border-white font-bold hover:bg-white hover:text-[#0b1020] transition-colors"
@@ -449,9 +406,6 @@ export default function LandingPage() {
           <Reveal>
             <p className="inline-block px-3 py-1 rounded-full bg-[#0b1020] text-yellow-300 text-xs font-bold tracking-widest uppercase">Free · no account</p>
             <h2 className="mt-4 text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.02]">Interview coming up?</h2>
-            <p className="mt-4 text-lg md:text-xl font-medium max-w-xl">
-              Answer your first question in under a minute. Short answer first, runnable code right after.
-            </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
                 href="/questions-answers"
@@ -467,20 +421,6 @@ export default function LandingPage() {
               >
                 Try a timed coding task
               </Link>
-            </div>
-            <div className="mt-7">
-              <p className="text-sm font-bold">Jump straight to a topic</p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {topics.map((t) => (
-                  <Link
-                    key={t.id}
-                    href={`/questions-answers?topic=${t.id}`}
-                    className={`px-3.5 py-1.5 rounded-full border-2 border-[#0b1020] text-sm font-bold transition-transform hover:-translate-y-0.5 ${CHIP[t.id]}`}
-                  >
-                    {t.label} <span className="font-medium opacity-70 tabular-nums">{t.list.length}</span>
-                  </Link>
-                ))}
-              </div>
             </div>
           </Reveal>
 

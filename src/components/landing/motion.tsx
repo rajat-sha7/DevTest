@@ -121,18 +121,86 @@ function Highlight({ line }: { line: string }) {
   return <>{out.length ? out : " "}</>;
 }
 
-const DURATION = 7000;
+const DURATION = 8000;
+// timeline inside one scene (ms)
+const T_SUM = 700; // short answer fades in
+const T_CODE = 1200; // code starts typing
+const T_DONE = 5600; // code finished, "Mastered" stamp
+const STEP = 33; // re-render at most ~30fps
 
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+type Phase = "read" | "type" | "done";
+const PHASE_LABEL: Record<Phase, string> = { read: "Reading question", type: "Running example", done: "Mastered" };
+
+function SceneView({ item, t, active }: { item: HeroItem; t: number; active: boolean }) {
+  // inactive scenes render fully (but invisible) so the stack keeps a stable height
+  const local = active ? t : DURATION;
+  const words = item.question.split(" ");
+  const shownWords = Math.min(words.length, Math.floor(local / 45) + 1);
+  const lines = item.code.split("\n");
+  const totalChars = item.code.length;
+  const typed = Math.round(Math.max(0, Math.min(1, (local - T_CODE) / (T_DONE - T_CODE - 200))) * totalChars);
+  const typing = active && local >= T_CODE && typed < totalChars;
+  const done = local >= T_DONE;
+
+  let left = typed;
+  return (
+    <div
+      aria-hidden={!active}
+      className={`[grid-area:1/1] p-4 sm:p-5 md:p-6 transition-opacity duration-500 ${active ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+    >
+      <div className="flex items-center gap-2 text-xs sm:text-sm">
+        <span className={`px-2 py-0.5 rounded font-bold ${item.topicChip}`}>{item.topicLabel}</span>
+        <span className={`px-2 py-0.5 rounded font-bold ${item.diffChip}`}>{item.difficulty}</span>
+      </div>
+      <h2 className="mt-3 text-lg sm:text-xl md:text-2xl font-bold leading-snug">
+        {words.map((w, k) => (
+          <span key={k} className="transition-opacity duration-300" style={{ opacity: k < shownWords ? 1 : 0 }}>
+            {w}{" "}
+          </span>
+        ))}
+      </h2>
+      <p
+        className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed line-clamp-2 transition-all duration-500"
+        style={{ opacity: local >= T_SUM ? 1 : 0, transform: local >= T_SUM ? "none" : "translateY(6px)" }}
+      >
+        {item.summary}
+      </p>
+      <div className="relative mt-4">
+        <pre className="bg-black/50 border border-white/10 text-slate-100 rounded-lg p-3 sm:p-4 text-[12px] sm:text-[13px] leading-5 sm:leading-6 overflow-hidden font-code h-[11rem] sm:h-[13.5rem]">
+          <code>
+            {lines.map((l, k) => {
+              const n = Math.max(0, Math.min(l.length, left));
+              const caretHere = typing && left >= 0 && left <= l.length;
+              left -= l.length + 1;
+              return (
+                <span key={k} className="block whitespace-pre">
+                  <Highlight line={l.slice(0, n)} />
+                  {caretHere && <span className="anim-caret inline-block w-[0.55em] h-[1.1em] -mb-[0.2em] bg-yellow-300" />}
+                </span>
+              );
+            })}
+          </code>
+        </pre>
+        {/* stamp */}
+        {done && (
+          <span className="anim-pop-in absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-400 text-[#0b1020] border-2 border-[#0b1020] px-3 py-1 text-xs sm:text-sm font-extrabold">
+            ✓ Mastered
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /**
- * Video-player style walkthrough. Each question is a "scene"; the timeline is split
- * into one chapter per scene. Click the stage to play/pause, click a chapter to seek.
+ * Mini editor that plays the study flow: each topic tab is a scene where the question
+ * appears, the short answer follows, the code types itself out and the card is marked
+ * mastered. Click the stage to play/pause, click a tab to jump to it.
  */
 export function HeroCarousel({ items }: { items: HeroItem[] }) {
   const [scene, setScene] = useState(0);
+  const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [sec, setSec] = useState(0);
   const [visible, setVisible] = useState(true);
   const root = useRef<HTMLDivElement>(null);
   const elapsed = useRef(0);
@@ -141,17 +209,26 @@ export function HeroCarousel({ items }: { items: HeroItem[] }) {
 
   const paint = (ms: number) => {
     const s = Math.max(0, Math.min(items.length - 1, Math.floor(ms / DURATION)));
+    const local = ms - s * DURATION;
     setScene((p) => (p === s ? p : s));
-    setSec(Math.floor(ms / 1000));
+    setT((p) => {
+      const q = Math.floor(local / STEP) * STEP;
+      return p === q ? p : q;
+    });
     fills.current.forEach((f, n) => {
       if (!f) return;
-      const p = n < s ? 1 : n > s ? 0 : (ms - s * DURATION) / DURATION;
-      f.style.transform = `scaleX(${p})`;
+      f.style.transform = `scaleX(${n < s ? 1 : n > s ? 0 : local / DURATION})`;
     });
   };
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPlaying(false);
+      // show the first scene complete instead of a blank editor
+      elapsed.current = T_DONE;
+      paint(T_DONE);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // do no work while the card is scrolled away or the tab is in the background
@@ -192,8 +269,44 @@ export function HeroCarousel({ items }: { items: HeroItem[] }) {
     paint(elapsed.current);
   };
 
+  const phase: Phase = t >= T_DONE ? "done" : t >= T_CODE ? "type" : "read";
+  const mastered = scene + (phase === "done" ? 1 : 0);
+
   return (
     <div ref={root} className="rounded-2xl overflow-hidden min-w-0 bg-[#0b1020] border-2 border-[#0b1020] text-white select-none">
+      {/* window chrome + topic tabs */}
+      <div className="flex items-stretch bg-[#161c33] border-b border-white/10">
+        <div className="flex items-center gap-1.5 px-3 sm:px-4 shrink-0" aria-hidden>
+          <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+        </div>
+        <div className="flex-1 flex min-w-0">
+          {items.map((it, n) => (
+            <button
+              key={it.id}
+              onClick={() => seek(n)}
+              aria-label={`Go to ${it.topicLabel}`}
+              aria-current={n === scene}
+              className={`relative flex-1 min-w-0 px-2 py-2.5 text-[11px] sm:text-xs font-bold truncate transition-colors ${
+                n === scene ? "bg-[#0b1020] text-white" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              {it.topicLabel}
+              <span className="absolute left-0 right-0 bottom-0 h-0.5 bg-white/10 overflow-hidden">
+                <span
+                  ref={(el) => {
+                    fills.current[n] = el;
+                  }}
+                  className="absolute inset-0 origin-left bg-yellow-300"
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* stage */}
       <div
         role="button"
@@ -209,39 +322,9 @@ export function HeroCarousel({ items }: { items: HeroItem[] }) {
         className="relative cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
       >
         <div className="grid grid-cols-[minmax(0,1fr)]">
-          {items.map((item, n) => {
-            const active = n === scene;
-            const lines = item.code.split("\n");
-            return (
-              <div
-                key={item.id}
-                aria-hidden={!active}
-                className={`[grid-area:1/1] p-4 sm:p-5 md:p-7 transition-all duration-700 ease-out ${
-                  active ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-                }`}
-              >
-                <div className="flex items-center gap-2 text-sm">
-                  <span className={`px-2 py-0.5 rounded font-medium ${item.topicChip}`}>{item.topicLabel}</span>
-                  <span className={`px-2 py-0.5 rounded font-medium ${item.diffChip}`}>{item.difficulty}</span>
-                </div>
-                <h2 className="mt-3 sm:mt-4 text-lg sm:text-xl md:text-2xl font-bold leading-snug">{item.question}</h2>
-                <p className="mt-2 sm:mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">{item.summary}</p>
-                <pre className="mt-5 bg-black/50 border border-white/10 text-slate-100 rounded-lg p-3 sm:p-4 text-[12px] sm:text-[13px] leading-5 sm:leading-6 overflow-hidden font-code h-[11rem] sm:h-[13.5rem]">
-                  <code>
-                    {lines.map((l, k) => (
-                      <span
-                        key={k}
-                        className="block whitespace-pre transition-opacity duration-500"
-                        style={{ opacity: active ? 1 : 0, transitionDelay: active ? `${250 + k * 60}ms` : "0ms" }}
-                      >
-                        <Highlight line={l} />
-                      </span>
-                    ))}
-                  </code>
-                </pre>
-              </div>
-            );
-          })}
+          {items.map((item, n) => (
+            <SceneView key={item.id} item={item} t={t} active={n === scene} />
+          ))}
         </div>
 
         {/* paused overlay */}
@@ -256,43 +339,31 @@ export function HeroCarousel({ items }: { items: HeroItem[] }) {
         </div>
       </div>
 
-      {/* controls */}
-      <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 bg-[#161c33] border-t border-white/10">
+      {/* status bar */}
+      <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 bg-[#161c33] border-t border-white/10 text-xs">
         <button
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? "Pause" : "Play"}
-          className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors shrink-0"
+          className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors shrink-0"
         >
-          {playing ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 ml-0.5 fill-current" />}
+          {playing ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 ml-0.5 fill-current" />}
         </button>
-
-        <div className="flex-1 flex gap-1.5">
-          {items.map((it, n) => (
-            <button
-              key={it.id}
-              onClick={() => seek(n)}
-              aria-label={`Go to ${it.topicLabel}`}
-              title={it.topicLabel}
-              className="group flex-1 h-6 flex items-center"
-            >
-              <span className="relative block w-full h-1 group-hover:h-1.5 rounded-full bg-white/25 overflow-hidden transition-all">
-                <span
-                  ref={(el) => {
-                    fills.current[n] = el;
-                  }}
-                  className="absolute inset-0 origin-left bg-yellow-300"
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <span className="text-xs text-slate-400 tabular-nums shrink-0">
-          {fmt(sec)} / {fmt(Math.round(total / 1000))}
+        <span className="flex items-center gap-2 font-semibold text-slate-300 min-w-0 truncate" aria-live="off">
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 ${phase === "done" ? "bg-emerald-400" : phase === "type" ? "bg-yellow-300 anim-caret" : "bg-sky-300"}`}
+          />
+          {PHASE_LABEL[phase]}
         </span>
-        <span className="hidden sm:block text-xs text-slate-300 shrink-0 w-20 text-right truncate">
-          {(items[scene] ?? items[0]).topicLabel}
+        <span className="ml-auto flex items-center gap-1.5 shrink-0" aria-label={`${mastered} of ${items.length} mastered`}>
+          {items.map((it, n) => (
+            <span
+              key={it.id}
+              className={`w-2 h-2 rounded-full transition-colors duration-300 ${n < mastered ? "bg-emerald-400" : "bg-white/20"}`}
+            />
+          ))}
+          <span className="ml-1 tabular-nums text-slate-400">
+            {mastered}/{items.length}
+          </span>
         </span>
       </div>
     </div>
