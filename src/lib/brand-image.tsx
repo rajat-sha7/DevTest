@@ -35,6 +35,15 @@ export function AppleIconImage() {
   );
 }
 
+/** Square favicon (e.g. 192x192) for Google Search: the tile alone on a transparent background. */
+export function FaviconImage({ size }: { size: number }) {
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <Tile size={Math.round(size * 0.86)} />
+    </div>
+  );
+}
+
 /** 1200x630 social share card. */
 export function ShareImage({ title }: { title: string }) {
   const chips: [string, string][] = [

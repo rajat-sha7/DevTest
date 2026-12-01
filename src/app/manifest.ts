@@ -19,6 +19,7 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png", purpose: "any" },
+      { src: "/icon1", sizes: "192x192", type: "image/png", purpose: "any" },
     ],
     shortcuts: [
       { name: "Questions & Answers", short_name: "Q&A", url: "/questions-answers", description: "Practice interview questions by topic" },
