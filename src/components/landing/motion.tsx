@@ -51,7 +51,8 @@ export function Reveal({
 /** Counts from 0 to `to` once visible. */
 export function CountUp({ to, duration = 1400 }: { to: number; duration?: number }) {
   const [ref, seen] = useInView<HTMLSpanElement>(0.5);
-  const [n, setN] = useState(0);
+  // server HTML (and no-JS visitors / crawlers) get the real number; the count-up runs after hydration
+  const [n, setN] = useState(to);
   useEffect(() => {
     if (!seen) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -85,6 +86,79 @@ export function FillBar({ percent, className = "", track = "bg-slate-100" }: { p
         style={{ width: seen ? `${percent}%` : "0%" }}
       />
     </div>
+  );
+}
+
+const WORDS: { text: string; bg: string; fg: string }[] = [
+  { text: "frontend", bg: "#6ee7b7", fg: "#0b1020" },
+  { text: "React", bg: "#7dd3fc", fg: "#0b1020" },
+  { text: "Next.js", bg: "#0b1020", fg: "#ffffff" },
+  { text: "JavaScript", bg: "#fde047", fg: "#0b1020" },
+  { text: "CSS", bg: "#f9a8d4", fg: "#0b1020" },
+];
+
+/**
+ * A sticker in the headline that flips through the topics. All words share one grid
+ * cell, so the sticker keeps the width of the longest word and the line never jumps.
+ * Reduced-motion users see the first word only.
+ */
+export function RotatingWord({ interval = 2200 }: { interval?: number }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % WORDS.length), interval);
+    return () => window.clearInterval(id);
+  }, [interval]);
+  const w = WORDS[i];
+  return (
+    <span
+      className="inline-grid whitespace-nowrap -rotate-2 mx-0.5 px-2.5 sm:px-3 rounded-xl border-[3px] border-[#0b1020] shadow-[4px_4px_0_#0b1020] transition-colors duration-500 [perspective:600px]"
+      style={{ backgroundColor: w.bg, color: w.fg }}
+    >
+      <span className="sr-only">{WORDS.map((x) => x.text).join(", ")}</span>
+      {WORDS.map((x, n) => {
+        const state = n === i ? "in" : n === (i - 1 + WORDS.length) % WORDS.length ? "out" : "wait";
+        return (
+          <span
+            key={x.text}
+            aria-hidden
+            className="[grid-area:1/1] text-center transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
+            style={{
+              opacity: state === "in" ? 1 : 0,
+              transform:
+                state === "in" ? "translateY(0) rotateX(0)" : state === "out" ? "translateY(-45%) rotateX(80deg)" : "translateY(45%) rotateX(-80deg)",
+            }}
+          >
+            {x.text}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** Hand-drawn squiggle that draws itself under a word once on load. */
+export function Squiggle({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      <span className="relative z-10">{children}</span>
+      <svg
+        aria-hidden
+        viewBox="0 0 200 24"
+        preserveAspectRatio="none"
+        className="absolute left-0 -bottom-[0.12em] w-full h-[0.32em] overflow-visible"
+      >
+        <path
+          d="M3 15 C 30 5, 45 21, 72 12 S 115 4, 140 13 S 182 19, 197 8"
+          fill="none"
+          stroke="#fde047"
+          strokeWidth="9"
+          strokeLinecap="round"
+          pathLength={1}
+          className="anim-draw"
+        />
+      </svg>
+    </span>
   );
 }
 

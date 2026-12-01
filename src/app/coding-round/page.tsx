@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
-  BookOpenText,
   Check,
   ChevronDown,
   Copy,
@@ -22,7 +21,6 @@ import {
   RotateCcw,
   Search,
   Sparkles,
-  Target,
   Terminal,
   X,
 } from "lucide-react";
@@ -264,9 +262,9 @@ function Workspace() {
 
   const askReveal = () =>
     setAsk({
-      title: "Reveal the reference solution?",
+      title: "Show the solution?",
       message: "You learn the most by finishing your own attempt first. Reveal it anyway if you are stuck.",
-      confirmLabel: "Reveal",
+      confirmLabel: "Show it",
       tone: "info",
       icon: <Eye className="w-5 h-5" />,
       onConfirm: () => patch({ revealed: true }),
@@ -274,7 +272,7 @@ function Workspace() {
   const askUseReference = () =>
     setAsk({
       title: "Replace your code?",
-      message: "Your current code in the editor will be replaced by the reference solution.",
+      message: "Your code in the editor will be replaced by the solution.",
       confirmLabel: "Replace",
       tone: "danger",
       onConfirm: () => {
@@ -327,7 +325,6 @@ function Workspace() {
   const isSaved = study.saved.has(ch.id);
   const isReview = study.review.has(ch.id);
   const best = study.times[ch.id];
-  const doneCount = CHALLENGES.filter((c) => study.done.has(c.id)).length;
   const hintsLeft = content.hints.length - sess.hints;
 
   const tabBtn = (t: typeof tab, label: string, icon: React.ReactNode) => (
@@ -335,7 +332,7 @@ function Workspace() {
       key={t}
       onClick={() => t !== tab && sectionTransition(() => setTab(t), "swap", ["cr-code"])}
       aria-pressed={tab === t}
-      className={cn("px-3 py-1.5 rounded-md font-code text-xs flex items-center gap-1.5 transition-colors", tab === t ? "bg-white text-[#0b1020] font-bold" : "text-slate-300 hover:text-white")}
+      className={cn("px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors", tab === t ? "bg-white text-[#0b1020]" : "text-slate-300 hover:text-white")}
     >
       {icon}
       {label}
@@ -376,9 +373,17 @@ function Workspace() {
 
           <div className="order-4 w-full sm:w-auto sm:order-none sm:ml-auto flex items-center gap-4 justify-between sm:justify-end">
             <Stopwatch key={ch.id} ref={sw} targetSeconds={content.minutes * 60} />
-            <span className="hidden xl:flex items-center gap-1.5 text-xs font-bold text-white/60">
-              <Target className="w-3.5 h-3.5" /> {doneCount} done
-            </span>
+            <div className="flex sm:hidden items-center gap-1">
+              <span className="text-xs font-bold text-white/50 tabular-nums mr-1">
+                {idx + 1}/{CHALLENGES.length}
+              </span>
+              <button onClick={() => go(-1)} disabled={idx === 0} aria-label="Previous challenge" className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-white/10 disabled:opacity-30">
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <button onClick={() => go(1)} disabled={idx === CHALLENGES.length - 1} aria-label="Next challenge" className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-white/10 disabled:opacity-30">
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <button
@@ -391,15 +396,15 @@ function Workspace() {
       </header>
 
       {/* mobile / tablet: one pane at a time */}
-      <div className="lg:hidden shrink-0 flex gap-2 px-3 pt-3">
+      <div className="lg:hidden shrink-0 mx-3 mt-3 flex p-1 gap-1 rounded-xl border-2 border-[#0b1020] bg-white">
         {(["problem", "code"] as const).map((p) => (
           <button
             key={p}
             onClick={() => p !== pane && sectionTransition(() => setPane(p))}
             aria-pressed={pane === p}
-            className={cn("flex-1 h-10 rounded-xl border-2 border-[#0b1020] font-extrabold text-sm capitalize", pane === p ? "bg-[#0b1020] text-white" : "bg-white")}
+            className={cn("flex-1 h-8 rounded-lg font-extrabold text-sm transition-colors", pane === p ? "bg-[#0b1020] text-white" : "hover:bg-yellow-100")}
           >
-            {p === "problem" ? "Problem" : "Your code"}
+            {p === "problem" ? "Problem" : "Code"}
           </button>
         ))}
       </div>
@@ -423,24 +428,23 @@ function Workspace() {
               </span>
             )}
             {best ? <span className="text-emerald-700">best {fmt(best)}</span> : null}
+            <span className="ml-auto flex items-center gap-1">
+              <button
+                onClick={() => study.toggleSaved(ch.id)}
+                aria-pressed={isSaved}
+                aria-label={isSaved ? "Remove bookmark" : "Bookmark this challenge"}
+                title={isSaved ? "Bookmarked" : "Bookmark"}
+                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-yellow-100"
+              >
+                <Bookmark className={cn("w-4 h-4", isSaved && "fill-yellow-400")} />
+              </button>
+              <button onClick={copyLink} aria-label="Copy link" title="Copy link" className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-sky-100">
+                <Link2 className="w-4 h-4" />
+              </button>
+            </span>
           </div>
 
           <h1 className="mt-4 text-2xl md:text-3xl font-extrabold tracking-tight leading-[1.15]">{title}</h1>
-          <p className="mt-3 text-slate-700 leading-relaxed">
-            Build this in the editor, the way you would in a live interview. The requirements below tick themselves as your code covers them. Aim for about {content.minutes} minutes.
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button onClick={() => study.toggleSaved(ch.id)} aria-pressed={isSaved} className={cn("h-9 px-3 rounded-lg border-2 border-[#0b1020] text-sm font-bold flex items-center gap-1.5", isSaved ? "bg-yellow-200" : "bg-white hover:bg-yellow-100")}>
-              <Bookmark className={cn("w-4 h-4", isSaved && "fill-yellow-400")} /> {isSaved ? "Saved" : "Save"}
-            </button>
-            <button onClick={copyLink} className="h-9 px-3 rounded-lg border-2 border-[#0b1020] bg-white hover:bg-sky-100 text-sm font-bold flex items-center gap-1.5">
-              <Link2 className="w-4 h-4" /> Copy link
-            </button>
-            <Link href="/questions-answers" className="h-9 px-3 rounded-lg border-2 border-[#0b1020] bg-white hover:bg-yellow-100 text-sm font-bold flex items-center gap-1.5">
-              <BookOpenText className="w-4 h-4" /> Study the theory
-            </Link>
-          </div>
 
           {/* requirements */}
           <div className="mt-8">
@@ -449,9 +453,6 @@ function Workspace() {
               <span className="text-xs font-bold tabular-nums">
                 {checkedCount} of {content.requirements.length}
               </span>
-            </div>
-            <div className="mt-2 h-2.5 rounded-full bg-slate-100 border border-[#0b1020]/30 overflow-hidden">
-              <div className="h-full bg-emerald-400 transition-[width] duration-500" style={{ width: `${(checkedCount / content.requirements.length) * 100}%` }} />
             </div>
             <ul className="mt-3 space-y-2">
               {content.requirements.map((r, i) => (
@@ -474,7 +475,7 @@ function Workspace() {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-slate-500">Items tick themselves when your code includes them. You can also tick them by hand.</p>
+            <p className="mt-2 text-xs text-slate-500">These tick themselves as your code covers them.</p>
           </div>
 
           {/* hints */}
@@ -512,22 +513,29 @@ function Workspace() {
               </ul>
             )}
           </div>
+
+          <button
+            onClick={() => sectionTransition(() => setPane("code"))}
+            className="lg:hidden mt-8 w-full h-12 rounded-xl bg-[#0b1020] text-white font-extrabold flex items-center justify-center gap-2 shadow-[4px_4px_0_#2b4bff] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          >
+            Write your code <ArrowRight className="w-4 h-4" />
+          </button>
         </section>
 
         {/* editor / reference / notes */}
         <section data-vt-pane="cr-code" className={cn("min-h-0 flex-col rounded-2xl overflow-hidden border-2 border-[#0b1020] bg-[#0b1020] text-white shadow-[6px_6px_0_#2b4bff]", pane === "code" ? "flex" : "hidden lg:flex")}>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#161c33] border-b border-white/10">
+          <div className="flex items-center justify-between gap-2 px-2 sm:px-3 py-2 bg-[#161c33] border-b border-white/10">
             <div className="flex items-center gap-1">
-              {tabBtn("code", "solution.tsx", <Terminal className="w-3.5 h-3.5" />)}
-              {tabBtn("reference", "reference", sess.revealed ? <Eye className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />)}
-              {tabBtn("notes", "notes", null)}
+              {tabBtn("code", "Your code", <Terminal className="w-3.5 h-3.5" />)}
+              {tabBtn("reference", "Solution", sess.revealed ? <Eye className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />)}
+              {tabBtn("notes", "Notes", null)}
             </div>
             {tab === "code" && (
               <div className="flex items-center gap-3 text-xs text-slate-300">
-                <span className={cn("font-semibold", draftState === "saving" ? "text-slate-400" : "text-emerald-300")}>
+                <span className={cn("hidden sm:inline font-semibold", draftState === "saving" ? "text-slate-400" : "text-emerald-300")}>
                   {draftState === "saving" ? "saving..." : draftState === "saved" ? "draft saved" : ""}
                 </span>
-                <div className="flex items-center rounded-md border border-white/20 overflow-hidden">
+                <div className="hidden sm:flex items-center rounded-md border border-white/20 overflow-hidden">
                   <button onClick={() => setFontSize((s) => Math.max(11, s - 1))} className="px-2 py-0.5 hover:bg-white/10" aria-label="Smaller text">
                     A-
                   </button>
@@ -536,8 +544,8 @@ function Workspace() {
                     A+
                   </button>
                 </div>
-                <button onClick={askReset} className="flex items-center gap-1 hover:text-white" title="Back to the starter code">
-                  <RotateCcw className="w-3.5 h-3.5" /> Reset
+                <button onClick={askReset} className="flex items-center gap-1 hover:text-white" title="Back to the starter code" aria-label="Reset to the starter code">
+                  <RotateCcw className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Reset</span>
                 </button>
               </div>
             )}
@@ -574,11 +582,7 @@ function Workspace() {
                     </span>
                   </button>
                 )}
-                <span className="ml-auto hidden md:flex gap-x-4">
-                  <span>Ctrl/Cmd + Enter submit</span>
-                  <span>Ctrl/Cmd + / comment</span>
-                  <span>Draft saves automatically</span>
-                </span>
+                <span className="ml-auto hidden md:inline">Ctrl/Cmd + Enter to submit</span>
               </div>
             </>
           )}
@@ -587,7 +591,7 @@ function Workspace() {
             <div className="flex-1 min-h-0 overflow-auto p-4 md:p-6 text-[#0b1020] bg-[#fff8ec]">
               {sess.revealed ? (
                 <div className="-mt-6">
-                  <CodePanel code={content.solution} lang="ts" title="Reference solution" />
+                  <CodePanel code={content.solution} lang="ts" title="Solution" />
                   <div className="mt-6 flex flex-wrap gap-2">
                     <button onClick={askUseReference} className="h-9 px-3 rounded-lg border-2 border-[#0b1020] bg-white hover:bg-yellow-100 text-sm font-bold flex items-center gap-1.5">
                       <Copy className="w-4 h-4" /> Put it in my editor
@@ -607,14 +611,13 @@ function Workspace() {
                   <span className="w-14 h-14 rounded-full bg-yellow-300 border-2 border-[#0b1020] flex items-center justify-center">
                     <Lock className="w-6 h-6" />
                   </span>
-                  <h2 className="text-xl font-extrabold">The reference solution is locked</h2>
-                  <p className="text-slate-600 max-w-sm">Finish your own attempt first. Submitting unlocks it, or you can reveal it now.</p>
+                  <h2 className="text-xl font-extrabold">Solution unlocks when you submit</h2>
                   <div className="flex flex-wrap justify-center gap-2 mt-1">
                     <button onClick={openReview} className="h-10 px-4 rounded-xl bg-yellow-300 border-2 border-[#0b1020] font-extrabold shadow-[3px_3px_0_#0b1020]">
                       Submit my attempt
                     </button>
                     <button onClick={askReveal} className="h-10 px-4 rounded-xl border-2 border-[#0b1020] bg-white font-bold hover:bg-yellow-100">
-                      Reveal anyway
+                      Show it now
                     </button>
                   </div>
                 </div>
@@ -640,25 +643,14 @@ function Workspace() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-xl font-extrabold">How did it go?</h2>
-                <p className="text-sm text-slate-600 mt-1">Be honest. This is only for you.</p>
+                <p className="text-sm text-slate-600 mt-1 tabular-nums">
+                  {fmt(review.seconds)} of {content.minutes}:00 · {sess.hints} {sess.hints === 1 ? "hint" : "hints"} used
+                </p>
               </div>
               <button onClick={closeReview} aria-label="Close" className="w-8 h-8 rounded-lg border-2 border-[#0b1020] flex items-center justify-center hover:bg-yellow-100">
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
-              {[
-                [fmt(review.seconds), `of ${content.minutes}:00`],
-                [`${checkedCount}/${content.requirements.length}`, "requirements"],
-                [String(sess.hints), sess.hints === 1 ? "hint used" : "hints used"],
-              ].map(([v, l]) => (
-                <div key={l} className="rounded-xl border-2 border-[#0b1020] bg-[#fff8ec] py-3">
-                  <dt className="text-2xl font-extrabold tabular-nums leading-none">{v}</dt>
-                  <dd className="mt-1 text-[11px] font-bold text-slate-500">{l}</dd>
-                </div>
-              ))}
-            </dl>
 
             {/* automatic checks */}
             <ul className="mt-5 space-y-2 text-sm">
@@ -717,9 +709,6 @@ function Workspace() {
                 Keep working
               </button>
             </div>
-            <p className="mt-3 text-xs text-slate-500">
-              {canNail ? "Either choice unlocks the reference solution." : "\"Nailed it\" unlocks once your code compiles and differs from the starter. \"Needs more work\" still unlocks the reference."}
-            </p>
           </div>
         </div>
       )}

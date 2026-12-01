@@ -107,8 +107,13 @@ html, body { overflow-x: hidden; }
 .anim-line-in { animation: line-in .35s ease-out both; }
 .anim-progress { transform-origin: left; animation: progress var(--dur, 7s) linear both; }
 
+@keyframes draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.anim-draw { animation: draw .9s cubic-bezier(.6,0,.2,1) .5s both; }
 @media (prefers-reduced-motion: reduce) {
-  .anim-marquee, .anim-progress, .anim-drift { animation: none !important; }
+  .anim-marquee, .anim-progress, .anim-drift, .anim-draw, .anim-card-in { animation: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 

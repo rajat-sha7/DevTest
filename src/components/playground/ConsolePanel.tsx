@@ -74,13 +74,13 @@ export function ConsolePanel({
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-[#161c33] border-b border-white/10">
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-[#161c33] border-b border-white/10">
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
           {tabs.map(([f, label]) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap transition-colors ${
+              className={`px-2 sm:px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap transition-colors ${
                 filter === f ? "bg-white text-[#0b1020]" : "text-slate-400 hover:text-white"
               }`}
             >
@@ -98,12 +98,12 @@ export function ConsolePanel({
           ))}
           {badge && <span className="ml-1 text-[11px] font-bold rounded-full bg-emerald-400 text-[#0b1020] px-2 py-0.5">{badge}</span>}
         </div>
-        <div className="flex items-center gap-3 text-xs font-bold text-slate-400">
-          <button onClick={copy} className="hover:text-white flex items-center gap-1.5">
-            <Copy className="w-3.5 h-3.5" /> {copied ? "Copied" : "Copy"}
+        <div className="shrink-0 flex items-center gap-3 text-xs font-bold text-slate-400">
+          <button onClick={copy} className="hover:text-white flex items-center gap-1.5" aria-label="Copy output">
+            <Copy className="w-3.5 h-3.5" /> <span className="hidden sm:inline">{copied ? "Copied" : "Copy"}</span>
           </button>
-          <button onClick={onClear} className="hover:text-pink-300 flex items-center gap-1.5">
-            <Trash2 className="w-3.5 h-3.5" /> Clear
+          <button onClick={onClear} className="hover:text-pink-300 flex items-center gap-1.5" aria-label="Clear output">
+            <Trash2 className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Clear</span>
           </button>
         </div>
       </div>

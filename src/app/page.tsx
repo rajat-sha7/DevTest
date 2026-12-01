@@ -12,7 +12,7 @@ import { SITE, SITE_HOST, abs } from "@/lib/site";
 import { freeOffer, graph, ids, ogImage, webPage } from "@/lib/schema";
 import { Hero3D } from "@/components/landing/hero3d";
 import { ConceptTicker } from "@/components/landing/concept-ticker";
-import { CountUp, HeroCarousel, Reveal, type HeroItem } from "@/components/landing/motion";
+import { CountUp, HeroCarousel, Reveal, RotatingWord, Squiggle, type HeroItem } from "@/components/landing/motion";
 import { DifficultyMeter, Steps, type LevelStat } from "@/components/landing/how-it-works";
 
 const INK = "#0b1020";
@@ -189,31 +189,37 @@ export default function LandingPage() {
 
         <section className="max-w-6xl mx-auto px-4 sm:px-5 pt-8 pb-14 sm:pt-12 md:pt-16 md:pb-24 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-12 lg:gap-14 items-center">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold bg-[#0b1020] text-white rounded-full px-3.5 py-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              Now covers React 19 &amp; Next.js 15
-            </p>
-            <h1 className="mt-5 sm:mt-6 text-[2.5rem] leading-[1.06] sm:text-5xl md:text-6xl font-extrabold leading-[1.04] tracking-tight">
-              Prepare for the frontend questions you&apos;ll{" "}
-              <span className="text-[#2b4bff] underline decoration-yellow-300 decoration-[0.18em] underline-offset-[0.12em]">actually</span>{" "}
-              be asked.
-            </h1>
-            <p className="mt-5 sm:mt-7 text-base sm:text-lg md:text-xl text-slate-700 leading-relaxed max-w-xl">
-              Clear answers and runnable code for Next.js, React, JavaScript and CSS. Free, no account.
-            </p>
-            <div className="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <Link
-                href="/questions-answers"
-                className="px-7 py-4 rounded-xl text-center bg-[#0b1020] text-white text-base sm:text-lg font-bold border-2 border-[#0b1020] hover:bg-[#2b4bff] transition-colors"
-              >
-                Start practising
-              </Link>
-              <Link
-                href="/coding-round"
-                className="px-7 py-4 rounded-xl text-center bg-white border-2 border-[#0b1020] text-base sm:text-lg font-bold hover:bg-[#0b1020]/5 transition-colors"
-              >
-                Try a coding task
-              </Link>
+            <div className="anim-card-in">
+              <h1 className="text-[2.5rem] leading-[1.12] sm:text-5xl md:text-6xl font-extrabold sm:leading-[1.1] tracking-tight">
+                Prepare for the <RotatingWord /> questions you&apos;ll{" "}
+                <Squiggle>
+                  <span className="text-[#2b4bff]">actually</span>
+                </Squiggle>{" "}
+                be asked.
+              </h1>
+            </div>
+            <div className="anim-card-in" style={{ animationDelay: "120ms" }}>
+              <p className="mt-5 sm:mt-7 text-base sm:text-lg md:text-xl text-slate-700 leading-relaxed max-w-xl">
+                Clear answers and runnable code for Next.js, React, JavaScript and CSS. Free, no account.
+              </p>
+            </div>
+            <div className="anim-card-in" style={{ animationDelay: "240ms" }}>
+              <div className="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <Link
+                  href="/questions-answers"
+                  className="group px-7 py-4 rounded-xl text-center bg-[#0b1020] text-white text-base sm:text-lg font-bold border-2 border-[#0b1020] transition-all hover:bg-[#2b4bff] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                  style={{ boxShadow: "5px 5px 0 #fde047" }}
+                >
+                  Start practising <span className="inline-block transition-transform group-hover:translate-x-1" aria-hidden>→</span>
+                </Link>
+                <Link
+                  href="/coding-round"
+                  className="px-7 py-4 rounded-xl text-center bg-white border-2 border-[#0b1020] text-base sm:text-lg font-bold transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none"
+                  style={hardShadow(5)}
+                >
+                  Try a coding task
+                </Link>
+              </div>
             </div>
           </div>
 

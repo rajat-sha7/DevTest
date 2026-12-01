@@ -7,6 +7,8 @@ import {
   ArrowRight,
   Bookmark,
   Check,
+  ChevronDown,
+  Code2,
   Copy,
   Download,
   Lightbulb,
@@ -99,7 +101,7 @@ export default function Playground() {
   const [rightTab, setRightTab] = useState<"preview" | "console">("preview");
   const [previewDoc, setPreviewDoc] = useState("");
   const [snips, setSnips] = useState<Snippet[]>([]);
-  const [snipOpen, setSnipOpen] = useState(false);
+  const [menu, setMenu] = useState<"examples" | "challenges" | "snips" | null>(null);
   const [snipName, setSnipName] = useState("");
   const [toast, setToast] = useState("");
   const [activeExample, setActiveExample] = useState("");
@@ -111,6 +113,7 @@ export default function Playground() {
   const handle = useRef<{ stop: () => void } | null>(null);
   const t0 = useRef(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const outputRef = useRef<HTMLDivElement>(null);
 
   const key: FileKey = mode === "web" ? file : mode;
   const say = (m: string) => {
@@ -184,6 +187,21 @@ export default function Playground() {
     });
     say("Your previous code was kept in My snippets");
   };
+
+  /* ---- dropdown menus close on outside click or Escape ---- */
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-menu]")) setMenu(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
 
   /* ---- load / persist ---- */
   useEffect(() => {
@@ -472,7 +490,7 @@ export default function Playground() {
     setChallenge(null);
     setBuf({ ...DEFAULT_BUFFERS, ...s.buf });
     setMode(s.mode);
-    setSnipOpen(false);
+    setMenu(null);
   };
 
   /* ---- derived ---- */
@@ -491,6 +509,10 @@ export default function Playground() {
   ];
 
   const btn = "h-10 px-3 sm:px-4 rounded-lg border-2 border-white/80 font-bold text-sm hover:bg-white hover:text-[#2b4bff] transition-colors flex items-center gap-2";
+  const menuBtn = "w-full sm:w-auto min-w-0 h-10 px-2 sm:px-3 rounded-lg border-2 border-[#0b1020] font-bold text-sm flex items-center justify-center gap-1.5 hover:bg-yellow-100 transition-colors";
+  // phones: the panel spans the toolbar; larger screens: it hangs under its own button
+  const menuPanel = "absolute z-40 inset-x-4 top-full -mt-1 sm:inset-x-auto sm:right-0 sm:top-12 sm:mt-0 sm:w-64 max-h-[60vh] overflow-auto rounded-xl border-2 border-[#0b1020] bg-white p-2 shadow-[5px_5px_0_#0b1020]";
+  const edBtn = "h-7 w-7 rounded-md flex items-center justify-center text-slate-300 hover:bg-white/10 hover:text-white transition-colors";
 
   return (
     <div className="min-h-screen bg-[#fff8ec] text-[#0b1020] flex flex-col">
@@ -507,16 +529,7 @@ export default function Playground() {
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button onClick={share} className={btn} aria-label="Copy share link" title="Copy a link to this code">
               <Share2 className="w-4 h-4" />
-              <span className="hidden lg:inline">Share</span>
-            </button>
-            <button onClick={copyCode} className={`${btn} hidden sm:flex`} aria-label="Copy code" title="Copy code">
-              <Copy className="w-4 h-4" />
-            </button>
-            <button onClick={download} className={`${btn} hidden sm:flex`} aria-label="Download" title="Download file">
-              <Download className="w-4 h-4" />
-            </button>
-            <button onClick={reset} className={btn} aria-label="Reset" title="Reset editor">
-              <RotateCcw className="w-4 h-4" />
+              <span className="hidden sm:inline">Share</span>
             </button>
             {running ? (
               <button
@@ -527,7 +540,13 @@ export default function Playground() {
               </button>
             ) : (
               <button
-                onClick={run}
+                onClick={() => {
+                  run();
+                  if (window.matchMedia("(max-width: 1023px)").matches) {
+                    if (mode === "web") setRightTab("preview");
+                    outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }}
                 className="h-10 px-4 sm:px-5 rounded-lg bg-yellow-300 text-[#0b1020] font-extrabold border-2 border-[#0b1020] shadow-[3px_3px_0_#0b1020] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all flex items-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current" />
@@ -553,33 +572,132 @@ export default function Playground() {
         </div>
       )}
 
-      {/* pickers */}
-      <section className="border-b-2 border-[#0b1020] bg-white relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-xl border-2 border-[#0b1020] overflow-hidden bg-[#fff8ec] max-w-full overflow-x-auto">
-              {modes.map(([m, label]) => (
-                <button
-                  key={m}
-                  onClick={() => switchMode(m)}
-                  className={`px-3.5 sm:px-4 py-2 text-sm font-extrabold whitespace-nowrap transition-colors ${
-                    mode === m ? "bg-[#0b1020] text-white" : "hover:bg-yellow-200"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="relative">
+      {/* toolbar: language + what to load */}
+      <section className="border-b-2 border-[#0b1020] bg-white relative z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex w-full sm:w-auto sm:inline-flex rounded-xl border-2 border-[#0b1020] overflow-hidden bg-[#fff8ec]" role="tablist" aria-label="Language">
+            {modes.map(([m, label]) => (
               <button
-                onClick={() => setSnipOpen((o) => !o)}
-                className="h-10 px-3.5 rounded-lg border-2 border-[#0b1020] font-bold text-sm flex items-center gap-2 hover:bg-yellow-200 transition-colors"
+                key={m}
+                role="tab"
+                aria-selected={mode === m}
+                onClick={() => switchMode(m)}
+                className={`flex-1 sm:flex-none px-2 sm:px-4 py-2 text-sm font-extrabold whitespace-nowrap transition-colors ${
+                  mode === m ? "bg-[#0b1020] text-white" : "hover:bg-yellow-200"
+                }`}
+              >
+                <span className="sm:hidden">{m === "js" ? "JS" : m === "ts" ? "TS" : "HTML/CSS"}</span>
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 w-full gap-2 sm:flex sm:w-auto sm:items-center sm:ml-auto">
+            {/* examples */}
+            <div className="sm:relative" data-menu>
+              <button
+                onClick={() => setMenu((o) => (o === "examples" ? null : "examples"))}
+                aria-expanded={menu === "examples"}
+                className={`${menuBtn} ${activeExample && !challenge ? "bg-sky-200" : ""}`}
+              >
+                <Code2 className="w-4 h-4" />
+                <span className="min-w-0 truncate">
+                  {activeExample && !challenge ? (
+                    <>
+                      <span className="hidden sm:inline">Example: </span>
+                      {activeExample}
+                    </>
+                  ) : (
+                    "Examples"
+                  )}
+                </span>
+                <ChevronDown className="hidden sm:block w-4 h-4" />
+              </button>
+              {menu === "examples" && (
+                <div className={menuPanel}>
+                  <p className="px-2 pb-2 text-xs text-slate-500">Working code to read, run and change.</p>
+                  <ul className="space-y-0.5">
+                    {examples.map((ex) => (
+                      <li key={ex.name}>
+                        <button
+                          onClick={() => {
+                            loadExample(ex.name);
+                            setMenu(null);
+                          }}
+                          className={`w-full text-left px-2.5 py-2 rounded-lg text-sm font-bold flex items-center justify-between hover:bg-sky-100 ${
+                            activeExample === ex.name && !challenge ? "bg-sky-200" : ""
+                          }`}
+                        >
+                          {ex.name}
+                          {activeExample === ex.name && !challenge && <Check className="w-4 h-4" strokeWidth={3} />}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* challenges */}
+            <div className="sm:relative" data-menu>
+              <button
+                onClick={() => setMenu((o) => (o === "challenges" ? null : "challenges"))}
+                aria-expanded={menu === "challenges"}
+                className={`${menuBtn} ${challenge ? "bg-yellow-300" : ""}`}
+              >
+                <Trophy className="w-4 h-4" />
+                Challenges
+                <span className="hidden sm:inline text-xs font-extrabold rounded-full bg-[#0b1020] text-white px-1.5 tabular-nums">
+                  {passed.filter((id) => CHALLENGES.some((c) => c.id === id)).length}/{CHALLENGES.length}
+                </span>
+                <ChevronDown className="hidden sm:block w-4 h-4" />
+              </button>
+              {menu === "challenges" && (
+                <div className={menuPanel}>
+                  <p className="px-2 pb-2 text-xs text-slate-500">
+                    Write a function, then press Run and tests check it.{mode !== "js" && " Opens in JavaScript."}
+                  </p>
+                  <ul className="space-y-0.5">
+                    {CHALLENGES.map((c) => (
+                      <li key={c.id}>
+                        <button
+                          onClick={() => {
+                            openChallenge(c);
+                            setMenu(null);
+                          }}
+                          className={`w-full text-left px-2.5 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-yellow-100 ${
+                            challenge?.id === c.id ? "bg-yellow-200" : ""
+                          }`}
+                        >
+                          <span className="w-4 shrink-0 flex justify-center">
+                            {passed.includes(c.id) ? <Check className="w-4 h-4 text-emerald-600" strokeWidth={3} /> : null}
+                          </span>
+                          <span className="flex-1 min-w-0 truncate">{c.title}</span>
+                          <span className={`text-[10px] font-bold rounded-full border border-[#0b1020] px-1.5 py-0.5 ${LEVEL_CHIP[c.level]}`}>{c.level}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* snippets */}
+            <div className="sm:relative" data-menu>
+              <button
+                onClick={() => setMenu((o) => (o === "snips" ? null : "snips"))}
+                aria-expanded={menu === "snips"}
+                className={menuBtn}
               >
                 <Bookmark className="w-4 h-4" />
-                My snippets{snips.length ? ` (${snips.length})` : ""}
+                <span className="hidden sm:inline">My snippets</span>
+                <span className="sm:hidden">Saved</span>
+                {snips.length > 0 && <span className="hidden sm:inline text-xs font-extrabold tabular-nums">({snips.length})</span>}
+                <ChevronDown className="hidden sm:block w-4 h-4" />
               </button>
-              {snipOpen && (
-                <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-xl border-2 border-[#0b1020] bg-white p-3 shadow-[5px_5px_0_#0b1020]">
+              {menu === "snips" && (
+                <div className={`${menuPanel} sm:w-[22rem]`}>
+                  <p className="px-1 pb-2 text-xs text-slate-500">Save the code in the editor to come back to it later.</p>
                   <div className="flex gap-2">
                     <input
                       value={snipName}
@@ -612,41 +730,6 @@ export default function Playground() {
                   </ul>
                 </div>
               )}
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
-            <span className="sm:w-24 shrink-0 sm:pt-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">Examples</span>
-            <div className="flex flex-wrap gap-2 m-scroll-row">
-              {examples.map((ex) => (
-                <button
-                  key={ex.name}
-                  onClick={() => loadExample(ex.name)}
-                  className={`px-3.5 py-1.5 rounded-full border-2 border-[#0b1020] text-sm font-bold transition-all hover:-translate-y-0.5 ${
-                    activeExample === ex.name && !challenge ? "bg-[#0b1020] text-white" : "bg-sky-200 hover:bg-sky-300"
-                  }`}
-                >
-                  {ex.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
-            <span className="sm:w-24 shrink-0 sm:pt-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">Challenges</span>
-            <div className="flex flex-wrap gap-2 m-scroll-row">
-              {CHALLENGES.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => openChallenge(c)}
-                  className={`px-3.5 py-1.5 rounded-full border-2 border-[#0b1020] text-sm font-bold transition-all hover:-translate-y-0.5 flex items-center gap-1.5 ${
-                    challenge?.id === c.id ? "bg-[#0b1020] text-white" : "bg-yellow-200 hover:bg-yellow-300"
-                  }`}
-                >
-                  {passed.includes(c.id) ? <Check className="w-4 h-4 text-emerald-500" strokeWidth={3} /> : <Trophy className="w-3.5 h-3.5" />}
-                  {c.title}
-                </button>
-              ))}
             </div>
           </div>
         </div>
@@ -707,11 +790,11 @@ export default function Playground() {
       )}
 
       {/* panes */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5 sm:gap-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 grid content-start grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5 sm:gap-6">
         {/* editor */}
         <div className="min-w-0 flex flex-col rounded-2xl overflow-hidden border-2 border-[#0b1020] bg-[#0b1020] shadow-[5px_5px_0_#0b1020] sm:shadow-[8px_8px_0_#0b1020] mb-1.5 sm:mb-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-[#161c33] border-b border-white/10">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-[#161c33] border-b border-white/10">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0">
               <span className="hidden sm:flex items-center gap-1.5 mr-2">
                 <span className="w-3 h-3 rounded-full bg-pink-400" />
                 <span className="w-3 h-3 rounded-full bg-yellow-300" />
@@ -726,15 +809,16 @@ export default function Playground() {
                       file === f ? "bg-white text-[#0b1020] font-bold" : "text-slate-300 hover:text-white"
                     }`}
                   >
-                    {FILE_LABEL[f]}
+                    <span className="sm:hidden">{f === "html" ? "HTML" : f === "css" ? "CSS" : "JS"}</span>
+                    <span className="hidden sm:inline">{FILE_LABEL[f]}</span>
                   </button>
                 ))
               ) : (
                 <span className="font-code text-xs text-slate-300">{FILE_LABEL[mode]}</span>
               )}
             </div>
-            <div className="flex items-center gap-3 text-xs text-slate-300">
-              <div className="flex items-center rounded-md border border-white/20 overflow-hidden" aria-label="Font size">
+            <div className="shrink-0 flex items-center gap-3 text-xs text-slate-300">
+              <div className="hidden sm:flex items-center rounded-md border border-white/20 overflow-hidden" aria-label="Font size">
                 <button onClick={() => setFontSize((s) => Math.max(11, s - 1))} className="px-2 py-0.5 hover:bg-white/10" aria-label="Smaller text">
                   A-
                 </button>
@@ -744,13 +828,25 @@ export default function Playground() {
                 </button>
               </div>
               {mode !== "web" ? (
-                <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                <label className="flex items-center gap-1.5 cursor-pointer select-none" title="Run automatically while you type">
                   <input type="checkbox" checked={autoRun} onChange={(e) => setAutoRun(e.target.checked)} className="accent-yellow-300" />
                   Auto-run
                 </label>
               ) : (
-                <span className="text-emerald-300 font-bold">● Live</span>
+                <span className="hidden sm:inline text-emerald-300 font-bold" title="The preview updates as you type">● Live</span>
               )}
+              <span className="hidden sm:block w-px h-4 bg-white/15" aria-hidden />
+              <div className="flex items-center gap-0.5">
+                <button onClick={copyCode} className={edBtn} aria-label="Copy code" title="Copy code">
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={download} className={edBtn} aria-label="Download file" title="Download file">
+                  <Download className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={reset} className={edBtn} aria-label="Reset to starter code" title="Reset to starter code">
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -758,7 +854,7 @@ export default function Playground() {
             <CodeEditor value={buf[key]} onChange={setCode} lang={LANG[key]} fontSize={fontSize} errorLine={errorLine} onRun={run} />
           </div>
 
-          <div className="px-4 py-1.5 bg-[#161c33] border-t border-white/10 text-[11px] text-slate-400 flex flex-wrap gap-x-4">
+          <div className="hidden sm:flex px-4 py-1.5 bg-[#161c33] border-t border-white/10 text-[11px] text-slate-400 flex-wrap gap-x-4">
             <span>⌘/Ctrl + Enter run</span>
             <span>⌘/Ctrl + / comment</span>
             <span>Tab indent</span>
@@ -767,7 +863,7 @@ export default function Playground() {
         </div>
 
         {/* right pane */}
-        <div className="min-w-0 flex flex-col rounded-2xl overflow-hidden border-2 border-[#0b1020] bg-[#0b1020] text-white shadow-[5px_5px_0_#2b4bff] sm:shadow-[8px_8px_0_#2b4bff] mb-1.5 sm:mb-2 relative lg:max-h-[calc(56vh+6rem)]">
+        <div ref={outputRef} className="scroll-mt-20 min-w-0 flex flex-col rounded-2xl overflow-hidden border-2 border-[#0b1020] bg-[#0b1020] text-white shadow-[5px_5px_0_#2b4bff] sm:shadow-[8px_8px_0_#2b4bff] mb-1.5 sm:mb-2 relative lg:max-h-[calc(56vh+6rem)]">
           {mode === "web" && (
             <div className="flex bg-[#0d1226] border-b border-white/10">
               {(["preview", "console"] as const).map((t) => (
