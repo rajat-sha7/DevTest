@@ -12,6 +12,16 @@ export interface Question {
   question: string;
   answer: string;
   code?: string;
+  /** Written 140-155 char complete-sentence meta description for the static question page. */
+  meta?: string;
+  /** ISO date or timestamp when this question's content was created or last substantially updated. */
+  updatedAt?: string;
+  /** Markdown list of common mistakes (content/extras). */
+  mistakes?: string;
+  /** Ids of follow-up questions interviewers ask next (content/extras). */
+  followUps?: string[];
+  /** One-line interview tip (content/extras). */
+  tip?: string;
 }
 
 /** What the study app needs for lists, filters and progress; answers load per topic on demand. */

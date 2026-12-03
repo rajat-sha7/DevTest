@@ -6,11 +6,11 @@ import { Breadcrumbs, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { SITE, abs, socialMeta } from "@/lib/site";
 import { breadcrumb, graph, webPage } from "@/lib/schema";
 import { ALL_QUESTIONS } from "@/lib/questions";
-import { BASE, TOPIC_IDS, TOPIC_INFO, questionPath, questionsIn, topicPath } from "@/lib/question-pages";
+import { BASE, TOPIC_IDS, TOPIC_INFO, questionPath, questionsIn, topicPageCount, topicPagePath, topicPath } from "@/lib/question-pages";
 
 const total = ALL_QUESTIONS.length.toLocaleString("en-US");
 const title = "Frontend Interview Questions and Answers";
-const description = `${total} frontend interview questions with detailed answers and code examples, covering Next.js, React, React Hooks, JavaScript and HTML/CSS, from easy to hard.`;
+const description = `${total} frontend interview questions with detailed answers and code examples, covering Next.js, React, React Hooks, JavaScript, HTML/CSS and AI Agents.`;
 
 export const metadata: Metadata = {
   title,
@@ -53,6 +53,7 @@ export default function InterviewQuestionsIndex() {
         <ul className="mt-10 grid gap-5 md:grid-cols-2">
           {TOPIC_IDS.map((t) => {
             const qs = questionsIn(t);
+            const pages = topicPageCount(t);
             return (
               <li key={t} className="rounded-2xl border-2 border-[#0b1020] bg-white p-6 shadow-[5px_5px_0_#0b1020] flex flex-col">
                 <h2 className="text-2xl font-extrabold">
@@ -71,9 +72,24 @@ export default function InterviewQuestionsIndex() {
                     </li>
                   ))}
                 </ul>
-                <Link href={topicPath(t)} className="mt-5 self-start inline-flex items-center gap-1.5 font-extrabold text-[#2b4bff] hover:gap-2.5 transition-all">
-                  All {qs.length} {TOPIC_INFO[t].label} questions <ArrowRight className="w-4 h-4" />
-                </Link>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <Link href={topicPath(t)} className="inline-flex items-center gap-1.5 font-extrabold text-[#2b4bff] hover:gap-2.5 transition-all">
+                    All {qs.length} {TOPIC_INFO[t].label} questions <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  {pages > 1 && (
+                    <div className="flex items-center gap-1 text-xs font-bold" aria-label={`${TOPIC_INFO[t].label} pages`}>
+                      {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+                        <Link
+                          key={p}
+                          href={topicPagePath(t, p)}
+                          className="px-2 py-1 rounded-lg border border-[#0b1020]/30 hover:border-[#0b1020] hover:bg-yellow-100"
+                        >
+                          {p}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </li>
             );
           })}

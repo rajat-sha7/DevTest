@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, GraduationCap } from "lucide-react";
+import { ArrowLeft, ArrowRight, GraduationCap, Lightbulb } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { Markdown } from "@/components/devqna/Markdown";
@@ -16,6 +16,7 @@ import {
   findQuestion,
   prevNext,
   questionPath,
+  followUpsOf,
   relatedQuestions,
   studyAppPath,
   summary,
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    ...socialMeta(q.question, description, path, "article"),
+    ...socialMeta(q.question, description, path, "article", `${path}/opengraph-image`),
   };
 }
 
@@ -58,12 +59,16 @@ export default async function QuestionPage({ params }: Props) {
   const path = questionPath(q);
   const description = summary(q);
   const { prev, next } = prevNext(q);
-  const related = relatedQuestions(q);
+  const followUps = followUpsOf(q);
+  // the sidebar list skips questions already linked as follow-ups, so every link on the page is distinct
+  const related = relatedQuestions(q, 8 + followUps.length)
+    .filter((r) => questionPath(r) !== path && !followUps.some((f) => questionPath(f) === questionPath(r)))
+    .slice(0, 8);
   const articleId = `${abs(path)}#article`;
   const stage = q.topic === "ai-agents" ? stageOf(q.id) : undefined;
 
   const schema = graph(
-    webPage({ path, name: q.question, description, mainEntity: articleId, about: [label] }),
+    webPage({ path, name: q.question, description, mainEntity: articleId, about: [label], imagePath: `${path}/opengraph-image` }),
     breadcrumb(path, [
       { name: "Interview questions", path: BASE },
       { name: label, path: topicPath(q.topic) },
@@ -143,6 +148,41 @@ export default async function QuestionPage({ params }: Props) {
                 </p>
               )}
             </section>
+          )}
+
+          {q.mistakes && (
+            <section className="mt-10" aria-labelledby="mistakes">
+              <h2 id="mistakes" className="text-2xl font-extrabold text-[#0b1020] mb-3">Common mistakes</h2>
+              <div className="text-[17px] leading-relaxed text-slate-800">
+                <Markdown text={q.mistakes} />
+              </div>
+            </section>
+          )}
+
+          {followUps.length > 0 && (
+            <section className="mt-8" aria-labelledby="follow-ups">
+              <h2 id="follow-ups" className="text-2xl font-extrabold text-[#0b1020] mb-3">Follow-up questions interviewers ask</h2>
+              <ul className="grid gap-2">
+                {followUps.map((f) => (
+                  <li key={f.id}>
+                    <Link href={questionPath(f)} className="flex items-start gap-2 p-3 rounded-xl border-2 border-[#0b1020]/15 bg-white font-semibold leading-snug hover:border-[#0b1020] hover:bg-yellow-50">
+                      <ArrowRight className="w-4 h-4 mt-1 shrink-0 text-[#2b4bff]" />
+                      <span>
+                        {f.question}
+                        {f.topic !== q.topic && <span className="ml-2 text-xs font-bold text-slate-500">{TOPIC_INFO[f.topic].label}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {q.tip && (
+            <aside className="mt-8 flex gap-3 rounded-xl border-2 border-[#0b1020] bg-white p-4" aria-label="Interview tip">
+              <Lightbulb className="w-5 h-5 mt-0.5 shrink-0 text-amber-500" />
+              <p className="leading-relaxed"><span className="font-extrabold">Interview tip: </span>{q.tip}</p>
+            </aside>
           )}
 
           <div className="mt-10 rounded-2xl border-2 border-[#0b1020] bg-yellow-300 p-5 sm:p-6 shadow-[5px_5px_0_#0b1020] flex flex-col sm:flex-row sm:items-center gap-4">

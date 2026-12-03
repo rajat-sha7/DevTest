@@ -351,6 +351,12 @@ export default function LandingPage() {
                 >
                   Practise all {aiList.length}
                 </Link>
+                <Link
+                  href={topicPath("ai-agents")}
+                  className="inline-flex items-center rounded-xl border-2 border-white/30 px-5 h-12 font-bold hover:border-white transition-colors"
+                >
+                  AI interview questions
+                </Link>
               </div>
             </div>
 
@@ -476,7 +482,7 @@ export default function LandingPage() {
             <nav aria-label="Topics">
               <h3 className="text-white font-bold">Interview questions</h3>
               <ul className="mt-3 space-y-2">
-                {topics.map((t) => (
+                {TOPICS.map((t) => (
                   <li key={t.id}>
                     <Link href={topicPath(t.id as Topic)} className="hover:text-white transition-colors">
                       {t.label}

@@ -18,12 +18,12 @@ export const ids = {
 
 const ref = (id: string) => ({ "@id": id });
 
-export const ogImage = (): Node => ({
+export const ogImage = (imagePath = "/opengraph-image", caption = `${SITE.name} - ${SITE.tagline}`): Node => ({
   "@type": "ImageObject",
-  url: abs("/opengraph-image"),
+  url: abs(imagePath),
   width: 1200,
   height: 630,
-  caption: `${SITE.name} - ${SITE.tagline}`,
+  caption,
 });
 
 const FREE_OFFER: Node = { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" };
@@ -39,6 +39,7 @@ export function organization(): Node {
     description: SITE.description,
     logo: { "@type": "ImageObject", "@id": ids.logo, url: abs("/apple-icon"), width: 180, height: 180, caption: SITE.name },
     image: ref(ids.logo),
+    ...(SITE.sameAs.length ? { sameAs: [...SITE.sameAs] } : {}),
   };
 }
 
@@ -74,8 +75,9 @@ export function webPage(opts: {
   breadcrumb?: boolean;
   about?: string[];
   mainEntity?: string;
+  imagePath?: string;
 }): Node {
-  const { path, name, description, type = "WebPage", about, mainEntity } = opts;
+  const { path, name, description, type = "WebPage", about, mainEntity, imagePath } = opts;
   return {
     "@type": type,
     "@id": ids.page(path),
@@ -85,7 +87,7 @@ export function webPage(opts: {
     inLanguage: "en",
     isPartOf: ref(ids.website),
     publisher: ref(ids.organization),
-    primaryImageOfPage: ogImage(),
+    primaryImageOfPage: ogImage(imagePath, name),
     ...(opts.breadcrumb === false ? {} : { breadcrumb: ref(ids.breadcrumb(path)) }),
     ...(about?.length ? { about: about.map((a) => ({ "@type": "Thing", name: a })) } : {}),
     ...(mainEntity ? { mainEntity: ref(mainEntity) } : {}),

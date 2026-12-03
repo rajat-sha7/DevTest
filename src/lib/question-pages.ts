@@ -1,4 +1,8 @@
-import { ALL_QUESTIONS, TOPICS, type Difficulty, type Question, type Topic } from "@/lib/questions";
+import { ALL_QUESTIONS, type Difficulty, type Question, type Topic } from "@/lib/questions";
+import { BASE, TOPIC_IDS, TOPIC_INFO, topicPath } from "@/lib/question-routes";
+
+// light route helpers live in question-routes.ts so client components can use them without the question bank
+export { BASE, TOPIC_INFO, TOPIC_IDS, isTopic, topicPath, topicPagePath } from "@/lib/question-routes";
 
 /**
  * Static, crawlable pages for every interview question:
@@ -7,43 +11,6 @@ import { ALL_QUESTIONS, TOPICS, type Difficulty, type Question, type Topic } fro
  *   /interview-questions/<topic>/<slug>   one question with its full answer
  * The interactive study app at /questions-answers stays the place to practice.
  */
-export const BASE = "/interview-questions";
-
-export const TOPIC_INFO: Record<Topic, { label: string; blurb: string }> = {
-  nextjs: {
-    label: "Next.js",
-    blurb:
-      "Next.js interview questions on the App Router, Server Components, Server Actions, caching and revalidation, routing, rendering strategies, middleware and performance.",
-  },
-  react: {
-    label: "React",
-    blurb:
-      "React interview questions on components, state, rendering, reconciliation, context, performance, React 19 features and the patterns interviewers ask about most.",
-  },
-  javascript: {
-    label: "JavaScript",
-    blurb:
-      "JavaScript interview questions on closures, scope, the event loop, promises and async/await, prototypes, this, modules, and the tricky output questions interviewers love.",
-  },
-  "html-css": {
-    label: "HTML & CSS",
-    blurb:
-      "HTML and CSS interview questions on semantics, accessibility, the box model, flexbox and grid, specificity, responsive design and modern CSS like :has() and container queries.",
-  },
-  "react-hooks": {
-    label: "React Hooks",
-    blurb:
-      "React Hooks interview questions on useState, useEffect, useMemo, useCallback, useRef, custom hooks, the rules of hooks and the newer React 19 hooks.",
-  },
-  "ai-agents": {
-    label: "AI Agents & LLMs",
-    blurb:
-      "AI agent and LLM interview questions on transformers, tokens, prompting, RAG, embeddings, tool calling, MCP, agent loops, memory, multi-agent systems, evals and safety, each with sources.",
-  },
-};
-
-export const TOPIC_IDS = TOPICS.map((t) => t.id as Topic);
-export const isTopic = (t: string): t is Topic => (TOPIC_IDS as string[]).includes(t);
 
 export const DIFFICULTIES: Difficulty[] = ["Easy", "Medium", "Hard"];
 
@@ -73,11 +40,54 @@ for (const t of TOPIC_IDS) {
   }
 }
 
-export const questionPath = (q: Question) => `${BASE}/${q.topic}/${SLUG_BY_ID.get(q.id)}`;
-export const topicPath = (t: Topic) => `${BASE}/${t}`;
+export const TOPIC_PAGE_SIZE = 40;
+
+/**
+ * Near-duplicate questions: the React set repeats the dedicated React Hooks questions. Each duplicate
+ * keeps its URL (old links, bookmarks and study-app progress keep working), but every link, canonical
+ * tag and sitemap entry uses the stronger React Hooks page, so Google indexes one page per question.
+ */
+export const CANONICAL_TWIN: Record<string, string> = {
+  r43: "rh1", // useState
+  r45: "rh2", // useEffect
+  r49: "rh3", // useContext
+  r59: "rh4", // useReducer
+  r53: "rh5", // useCallback
+  r52: "rh6", // useMemo
+  r50: "rh7", // useRef
+  r61: "rh8", // useLayoutEffect
+  r63: "rh9", // useImperativeHandle
+};
+
+const ownPath = (q: Question) => `${BASE}/${q.topic}/${SLUG_BY_ID.get(q.id)}`;
+/** The canonical URL for a question: its own page, or its twin's page when it is a known duplicate. */
+export const questionPath = (q: Question): string => {
+  const twin = CANONICAL_TWIN[q.id] && ALL_QUESTIONS.find((x) => x.id === CANONICAL_TWIN[q.id]);
+  return twin ? ownPath(twin) : ownPath(q);
+};
 export const studyAppPath = (q: Question) => `/questions-answers?topic=${q.topic}&q=${q.id}`;
 
 export const questionsIn = (t: Topic) => ALL_QUESTIONS.filter((q) => q.topic === t);
+export const topicPageCount = (t: Topic) => Math.max(1, Math.ceil(questionsIn(t).length / TOPIC_PAGE_SIZE));
+export const questionsInPage = (t: Topic, page: number) => {
+  const all = questionsIn(t);
+  const start = (page - 1) * TOPIC_PAGE_SIZE;
+  return all.slice(start, start + TOPIC_PAGE_SIZE);
+};
+export const allTopicPageParams = () =>
+  TOPIC_IDS.flatMap((topic) => {
+    const count = topicPageCount(topic);
+    return Array.from({ length: Math.max(0, count - 1) }, (_, idx) => ({ topic, page: String(idx + 2) }));
+  });
+const BY_ID = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
+export const questionById = (id: string) => BY_ID.get(id);
+/** Follow-up questions, one per canonical URL, never linking back to the page itself. */
+export const followUpsOf = (q: Question) => {
+  const seen = new Set([questionPath(q)]);
+  return (q.followUps ?? [])
+    .map(questionById)
+    .filter((x): x is Question => !!x && !seen.has(questionPath(x)) && !!seen.add(questionPath(x)));
+};
 export const findQuestion = (t: string, slug: string) => BY_SLUG.get(`${t}/${slug}`);
 export const allQuestionParams = () =>
   ALL_QUESTIONS.map((q) => ({ topic: q.topic, slug: SLUG_BY_ID.get(q.id)! }));
@@ -97,16 +107,47 @@ export function plainText(md: string) {
     .trim();
 }
 
-/** The answer's opening, cut on a word boundary: a meta description that reads like a summary. */
-export function summary(q: Question, max = 158) {
+/**
+ * Meta description for a question page: prefers the per-question written 140-155 char
+ * summary (`q.meta`), falling back to whole sentences without truncating mid-sentence.
+ */
+export function summary(q: Question, max = 155) {
+  if (q.meta) return q.meta;
   const text = plainText(q.answer);
   if (text.length <= max) return text;
-  const cut = text.slice(0, max - 1);
-  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\-–]+$/, "") + "…";
+  const sentences = text.match(/[^.!?]+[.!?]/g) ?? [text];
+  let out = "";
+  for (const s of sentences) {
+    const candidate = out ? `${out} ${s.trim()}` : s.trim();
+    if (candidate.length > max) break;
+    out = candidate;
+  }
+  if (out.length >= 90) return out;
+  const first = sentences[0].trim();
+  if (first.length <= max) return first;
+  const cut = first.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\-–]+$/, "") + ".";
+}
+
+/** Complete-sentence 140-155 char meta description for topic and paginated topic hub pages. */
+export function topicSummary(t: Topic, page = 1): string {
+  const { label } = TOPIC_INFO[t];
+  const qs = questionsIn(t);
+  const totalPages = topicPageCount(t);
+  if (page <= 1) {
+    const candidate = `Browse ${qs.length} ${label} interview questions with detailed answers, common mistakes, and practical code examples for frontend interviews.`;
+    if (candidate.length <= 155) return candidate;
+    return `${qs.length} ${label} interview questions with detailed answers, common mistakes, and code examples for frontend interview prep.`;
+  }
+  const start = (page - 1) * TOPIC_PAGE_SIZE + 1;
+  const end = Math.min(qs.length, page * TOPIC_PAGE_SIZE);
+  const candidate = `Page ${page} of ${totalPages}: ${label} interview questions ${start} to ${end} with detailed explanations, common mistakes, and code examples.`;
+  if (candidate.length <= 155) return candidate;
+  return `Page ${page} of ${totalPages}: ${label} interview questions ${start}–${end} with explanations, mistakes to avoid, and code examples.`;
 }
 
 /** Neighbours in the topic plus a spread of others, so every page links deeper into the set. */
-export function relatedQuestions(q: Question, count = 6) {
+export function relatedQuestions(q: Question, count = 8) {
   const list = questionsIn(q.topic);
   const i = list.findIndex((x) => x.id === q.id);
   const picks: Question[] = [];

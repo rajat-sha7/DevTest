@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BookOpen, Code2, Home, MoreHorizontal, Terminal, X } from "lucide-react";
-import { BASE } from "@/lib/question-pages";
+import { BASE } from "@/lib/question-routes";
 
 const TABS = [
   { href: "/", label: "Home", Icon: Home, match: (p: string) => p === "/" },

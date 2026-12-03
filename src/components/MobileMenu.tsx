@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, Bot, Code2, FileText, Home, Info, ListChecks, Menu, Terminal, X } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
-import { BASE, TOPIC_IDS, TOPIC_INFO, topicPath } from "@/lib/question-pages";
+import { BASE, TOPIC_IDS, TOPIC_INFO, topicPath } from "@/lib/question-routes";
 
 const LINKS = [
   { href: "/", label: "Home", Icon: Home },

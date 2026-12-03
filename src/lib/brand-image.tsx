@@ -44,14 +44,34 @@ export function FaviconImage({ size }: { size: number }) {
   );
 }
 
-/** 1200x630 social share card. */
-export function ShareImage({ title }: { title: string }) {
+const DIFF_BG: Record<string, string> = {
+  Easy: "#6ee7b7",
+  Medium: "#fcd34d",
+  Hard: "#fb7185",
+};
+
+/** 1200x630 social share card. Scales title size cleanly for both short taglines and full question titles. */
+export function ShareImage({
+  title,
+  subtitle = "Answers, runnable code, coding tasks and a live playground.",
+  topic,
+  difficulty,
+}: {
+  title: string;
+  subtitle?: string;
+  topic?: string;
+  difficulty?: string;
+}) {
   const chips: [string, string][] = [
     ["Next.js", "#ffffff"],
     ["React", "#7dd3fc"],
     ["JavaScript", "#fde047"],
     ["CSS", "#f9a8d4"],
   ];
+
+  const len = title.length;
+  const titleSize = len <= 32 ? 74 : len <= 56 ? 58 : len <= 88 ? 48 : 40;
+
   return (
     <div
       style={{
@@ -61,18 +81,58 @@ export function ShareImage({ title }: { title: string }) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "64px 72px",
+        padding: "56px 72px",
         color: "#ffffff",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-        <Tile size={120} />
-        <div style={{ display: "flex", fontSize: 84, fontWeight: 800, letterSpacing: -2 }}>DevQnA</div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          <Tile size={96} />
+          <div style={{ display: "flex", fontSize: 64, fontWeight: 800, letterSpacing: -2 }}>DevQnA</div>
+        </div>
+        {(topic || difficulty) && (
+          <div style={{ display: "flex", gap: 12 }}>
+            {topic && (
+              <div
+                style={{
+                  display: "flex",
+                  background: "#ffffff",
+                  color: INK,
+                  border: `4px solid ${INK}`,
+                  borderRadius: 999,
+                  padding: "8px 24px",
+                  fontSize: 26,
+                  fontWeight: 800,
+                }}
+              >
+                {topic}
+              </div>
+            )}
+            {difficulty && (
+              <div
+                style={{
+                  display: "flex",
+                  background: DIFF_BG[difficulty] ?? YELLOW,
+                  color: INK,
+                  border: `4px solid ${INK}`,
+                  borderRadius: 999,
+                  padding: "8px 24px",
+                  fontSize: 26,
+                  fontWeight: 800,
+                }}
+              >
+                {difficulty}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        <div style={{ display: "flex", fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, maxWidth: 980 }}>{title}</div>
-        <div style={{ display: "flex", fontSize: 34, color: "#dbe4ff" }}>Answers, runnable code, coding tasks and a live playground.</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", fontSize: titleSize, fontWeight: 800, lineHeight: 1.1, letterSpacing: -1.5, maxWidth: 1056 }}>
+          {title}
+        </div>
+        <div style={{ display: "flex", fontSize: 30, color: "#dbe4ff", lineHeight: 1.3, maxWidth: 1000 }}>{subtitle}</div>
       </div>
 
       <div style={{ display: "flex", gap: 16 }}>
@@ -85,8 +145,8 @@ export function ShareImage({ title }: { title: string }) {
               color: INK,
               border: `4px solid ${INK}`,
               borderRadius: 999,
-              padding: "10px 28px",
-              fontSize: 30,
+              padding: "8px 24px",
+              fontSize: 26,
               fontWeight: 800,
             }}
           >

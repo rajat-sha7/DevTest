@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -17,7 +18,16 @@ const COMPONENTS: Components = {
   ul: (p) => <ul className="list-disc pl-6 mb-4 space-y-1.5 marker:text-[#2b4bff]" {...p} />,
   ol: (p) => <ol className="list-decimal pl-6 mb-4 space-y-1.5 marker:font-bold" {...p} />,
   blockquote: (p) => <blockquote className="border-l-4 border-yellow-300 bg-yellow-50 pl-4 py-2 my-4 rounded-r-lg" {...p} />,
-  a: (p) => <a className="font-semibold text-[#2b4bff] underline underline-offset-2" target="_blank" rel="noopener noreferrer" {...p} />,
+  a: ({ href = "", children, ...p }) =>
+    href.startsWith("/") ? (
+      <Link href={href} className="font-semibold text-[#2b4bff] underline underline-offset-2 hover:text-[#0b1020]">
+        {children}
+      </Link>
+    ) : (
+      <a href={href} className="font-semibold text-[#2b4bff] underline underline-offset-2" target="_blank" rel="noopener noreferrer" {...p}>
+        {children}
+      </a>
+    ),
   table: (p) => (
     <div className="overflow-x-auto my-4">
       <table className="w-full text-sm border-collapse border-2 border-[#0b1020]" {...p} />

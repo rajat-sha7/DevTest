@@ -3,13 +3,15 @@ import jsAnswers from "./answers/javascript.json";
 import nextAnswers from "./answers/nextjs.json";
 import reactAnswers from "./answers/react.json";
 import htmlCssAnswers from "./answers/html-css.json";
+import reactHooksAnswers from "./answers/react-hooks.json";
 import aiAnswers from "./answers/ai-agents.json";
 
-type Rewrite = { q: string; d: Difficulty; a: string; c: string };
+type Rewrite = { q: string; d: Difficulty; a: string; c: string; m?: string; u?: string; x?: string; f?: string[]; t?: string };
 const JS_REWRITES = jsAnswers as Record<string, Rewrite>;
 const NEXT_REWRITES = nextAnswers as Record<string, Rewrite>;
 const REACT_REWRITES = reactAnswers as Record<string, Rewrite>;
 const HTML_CSS_REWRITES = htmlCssAnswers as Record<string, Rewrite>;
+const REACT_HOOKS_REWRITES = reactHooksAnswers as Record<string, Rewrite>;
 const AI_REWRITES = aiAnswers as Record<string, Rewrite>;
 
 import type { Difficulty, Question } from "./topics";
@@ -257,6 +259,11 @@ export const NEXTJS_QUESTIONS: Question[] = NEXT_LOGIC_DATA.map((item, i) => {
     question: item.q,
     answer: r?.a ?? item.a,
     code: r?.c ?? item.c,
+    meta: r?.m,
+    updatedAt: r?.u,
+    mistakes: r?.x,
+    followUps: r?.f,
+    tip: r?.t,
   };
 });
 
@@ -481,6 +488,11 @@ export const JS_QUESTIONS: Question[] = JS_LOGIC_DATA.map((item, i) => {
     question: item.q,
     answer: r?.a ?? item.a,
     code: r?.c ?? item.c,
+    meta: r?.m,
+    updatedAt: r?.u,
+    mistakes: r?.x,
+    followUps: r?.f,
+    tip: r?.t,
   };
 });
 
@@ -708,6 +720,11 @@ export const REACT_QUESTIONS: Question[] = REACT_LOGIC_DATA.map((item, i) => {
     question: item.q,
     answer: r?.a ?? item.a,
     code: r?.c ?? item.c,
+    meta: r?.m,
+    updatedAt: r?.u,
+    mistakes: r?.x,
+    followUps: r?.f,
+    tip: r?.t,
   };
 });
 
@@ -835,6 +852,11 @@ export const HTML_CSS_QUESTIONS: Question[] = HTML_CSS_LOGIC_DATA.map((item, i) 
     question: item.q,
     answer: r?.a ?? item.a,
     code: r?.c ?? item.c,
+    meta: r?.m,
+    updatedAt: r?.u,
+    mistakes: r?.x,
+    followUps: r?.f,
+    tip: r?.t,
   };
 });
 
@@ -913,19 +935,25 @@ const REACT_HOOKS_LOGIC_DATA = [
 
 export const REACT_HOOKS_QUESTIONS: Question[] = REACT_HOOKS_LOGIC_DATA.map((item, i) => {
   const index = i + 1;
+  const r = REACT_HOOKS_REWRITES[`rh${index}`];
   return {
     id: `rh${index}`,
     topic: 'react-hooks',
-    difficulty: getDifficulty(index),
+    difficulty: r?.d ?? getDifficulty(index),
     question: item.q,
-    answer: item.a,
-    code: item.c,
+    answer: r?.a ?? item.a,
+    code: r?.c ?? item.c,
+    meta: r?.m,
+    updatedAt: r?.u,
+    mistakes: r?.x,
+    followUps: r?.f,
+    tip: r?.t,
   };
 });
 
 /* AI Agents & LLMs: written directly in content/answers/ai-agents (no legacy list), ordered ai1, ai2, ... */
 export const AI_AGENTS_QUESTIONS: Question[] = Object.entries(AI_REWRITES)
   .sort(([a], [b]) => Number(a.slice(2)) - Number(b.slice(2)))
-  .map(([id, r]) => ({ id, topic: 'ai-agents', difficulty: r.d, question: r.q, answer: r.a, code: r.c }));
+  .map(([id, r]) => ({ id, topic: 'ai-agents', difficulty: r.d, question: r.q, answer: r.a, code: r.c, meta: r.m, updatedAt: r.u, mistakes: r.x, followUps: r.f, tip: r.t }));
 
 export const ALL_QUESTIONS = [...NEXTJS_QUESTIONS, ...REACT_QUESTIONS, ...JS_QUESTIONS, ...HTML_CSS_QUESTIONS, ...REACT_HOOKS_QUESTIONS, ...AI_AGENTS_QUESTIONS];

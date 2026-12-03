@@ -7,7 +7,7 @@ import { ANNOUNCE_HIDE_SCRIPT } from "@/lib/announce";
 import { Mascot } from "@/components/landing/mascot";
 import { PageTransitions } from "@/components/PageTransitions";
 import { ALL_QUESTIONS, TOPICS } from "@/lib/questions";
-import { SITE } from "@/lib/site";
+import { SITE, abs } from "@/lib/site";
 import { graph, organization, website } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   keywords: [...SITE.keywords],
-  authors: [{ name: SITE.name, url: SITE.url }],
+  authors: [{ name: SITE.name, url: abs("/") }],
   creator: SITE.name,
   publisher: SITE.name,
   category: "education",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE.name,
     locale: SITE.locale,
-    url: "/",
+    url: abs("/"),
     title: SITE.title,
     description: SITE.description,
   },
