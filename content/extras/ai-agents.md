@@ -253,6 +253,7 @@ Name a metric for each stage, such as recall@k for retrieval and faithfulness fo
 --- mistakes
 - **Putting the key facts in the middle.** Models pay most attention to the beginning and end; put the most relevant chunks there.
 - **Sending more context to be safe.** Extra chunks push useful ones into the middle and can lower accuracy.
+- **Assuming bigger context windows fix it.** Long-context models still find middle facts harder; test your own case.
 --- followups
 ai4, ai24, ai22, ai46, ai21
 --- tip
@@ -292,6 +293,7 @@ Explain why it is cheap: few trainable parameters, small adapter files, and one 
 --- mistakes
 - **Saying DPO needs a reward model.** DPO learns directly from preference pairs, without training a separate reward model or running RL.
 - **Poor preference data.** Both methods depend on clear, consistent "better versus worse" pairs.
+- **Thinking DPO always beats RLHF.** Results depend on data and task; DPO is simpler, not universally better.
 --- followups
 ai6, ai29, ai41, ai42, ai1
 --- tip
@@ -371,6 +373,7 @@ Give a case where it helps, such as parallel research across many sources, and a
 --- mistakes
 - **Planning too far ahead.** Long plans break when early steps fail; re-plan after observations.
 - **Plans with no checks.** Each step should say how you'll know it succeeded.
+- **No budget for re-planning.** Each re-plan costs tokens and time; cap it.
 --- followups
 ai33, ai39, ai37, ai19, ai34
 --- tip
@@ -380,6 +383,7 @@ Contrast plan-then-execute with step-by-step ReAct and say when you'd pick each.
 --- mistakes
 - **Self-critique without new information.** A model reviewing its own answer often agrees with itself; give it tests, tool results or a rubric.
 - **Unlimited revision loops.** Cap the rounds; quality usually plateaus quickly.
+- **Using the same model and prompt as the critic.** A different prompt or a rubric gives more useful critiques.
 --- followups
 ai14, ai38, ai41, ai33, ai49
 --- tip
@@ -389,6 +393,7 @@ Mention that reflection works best with an external signal, such as failing test
 --- mistakes
 - **Picking a pattern before the problem.** Start with the simplest flow that works: one call, then chaining, then routing or parallel steps.
 - **No checks between steps.** Add validation gates so one bad step doesn't spoil the rest.
+- **Chaining steps that could run in parallel.** Independent subtasks finish faster in parallel.
 --- followups
 ai31, ai37, ai34, ai38, ai43
 --- tip
@@ -458,6 +463,7 @@ Frame it as deciding what the model sees at each step: instructions, the right t
 --- mistakes
 - **Only thinking about model size.** Batching, KV cache memory and quantisation often matter as much for throughput.
 - **Mixing up latency and throughput.** Bigger batches raise throughput but can slow individual requests.
+- **Ignoring the KV cache memory limit.** It often caps batch size before compute does.
 --- followups
 ai9, ai43, ai29, ai3, ai18
 --- tip
@@ -467,6 +473,7 @@ Name a few techniques (continuous batching, quantisation, speculative decoding, 
 --- mistakes
 - **Trusting public benchmark scores for your use case.** Benchmarks may not match your tasks and can leak into training data.
 - **Judging single runs.** Agents are non-deterministic; run tasks several times and report success rates.
+- **No cost or latency metrics.** An agent that succeeds slowly or expensively may still fail in production.
 --- followups
 ai41, ai25, ai37, ai49, ai31
 --- tip
